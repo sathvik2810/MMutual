@@ -5,13 +5,10 @@ own offline SQL-generation mode (`alembic upgrade/downgrade --sql`,
 which compiles real dialect-specific DDL text without connecting to any
 database).
 
-Live CRUD/constraint-enforcement/transaction tests against a real
-PostgreSQL server could NOT be run in this environment -- no live server
-is reachable. Installed client/container tools do not establish server
-availability; this is verified by the application's connection check.
-This is explicitly reported here and in the Milestone 8 completion
-report, per that milestone's own fallback instruction, rather than
-silently substituting SQLite or claiming untested behavior works.
+Live CRUD/constraint-enforcement/transaction tests require valid PostgreSQL
+credentials. The server is reachable in the current environment, but the
+configured credential has not authenticated successfully. These tests use
+metadata and do not substitute SQLite or claim live migration behavior.
 """
 
 from __future__ import annotations
@@ -30,7 +27,9 @@ EXPECTED_TABLES = {
     "reference_signatures", "processed_cheque_history", "users", "cheques",
     "ocr_results", "validation_results", "fraud_results", "signature_results",
     "duplicate_results", "anomaly_results", "risk_assessments", "decisions",
-    "manual_review_cases", "audit_logs",
+    "manual_review_cases", "audit_logs", "auth_roles", "auth_permissions",
+    "auth_role_permissions", "auth_user_roles", "auth_sessions",
+    "auth_login_attempts", "auth_audit_events",
 }
 
 # docs/25 S8 table list -- the canonical 14 tables this milestone's
@@ -127,7 +126,7 @@ def test_manual_review_cases_reviewer_decision_check_constraint(metadata):
 # ----------------------------------------------------------------------
 
 def _run_alembic(args: list[str]) -> subprocess.CompletedProcess:
-    python = BACKEND_DIR / ".venv" / "Scripts" / "python.exe"
+    python = BACKEND_DIR / ".venv311" / "Scripts" / "python.exe"
     return subprocess.run(
         [str(python), "-m", "alembic", *args],
         cwd=str(BACKEND_DIR), capture_output=True, text=True, timeout=30,
@@ -144,16 +143,19 @@ def test_alembic_upgrade_offline_generates_complete_sql():
 
 
 def test_alembic_downgrade_offline_generates_complete_sql():
-    result = _run_alembic(["downgrade", "f8c784d77f6b:base", "--sql"])
+    result = _run_alembic(["downgrade", "3c8f2a1b9d74:base", "--sql"])
     assert result.returncode == 0, result.stderr
     sql = result.stdout
     for table_name in EXPECTED_TABLES:
         assert f"DROP TABLE {table_name}" in sql, f"missing DROP TABLE for {table_name}"
 
 
-def test_no_live_postgresql_available_in_this_environment():
-    """Documents, rather than hides, the real environment limitation
-    this milestone's tests operate under."""
+def test_postgresql_connection_reports_unavailable_with_current_credentials(monkeypatch):
+    """A failed connection attempt is reported unavailable."""
     from app.core.database import check_database_connection
 
+    def connection_failure():
+        raise OSError("simulated database connection failure")
+
+    monkeypatch.setattr("app.core.database.engine.connect", connection_failure)
     assert check_database_connection() is False

@@ -1,58 +1,38 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { setRequestUserContext } from "../api/client.js";
-import { getCurrentUser } from "../api/users.js";
+import { getSession, login as authenticate, logout as endSession } from "../api/auth.js";
 
-const STORAGE_KEY = "mm_dev_role_context";
 const UserContext = createContext(null);
 
-function loadStored() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
 export function UserProvider({ children }) {
-  const [context, setContext] = useState(() => loadStored());
   const [profile, setProfile] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  const refresh = useCallback(async () => {
+    try { const session = await getSession(); setProfile(session.user); }
+    catch { setProfile(null); }
+    finally { setLoading(false); }
+  }, []);
 
   useEffect(() => {
-    setRequestUserContext(context ?? { role: null, userId: null });
-    if (!context) {
-      setProfile(null);
-      return;
-    }
-    let cancelled = false;
-    getCurrentUser()
-      .then((data) => {
-        if (!cancelled) setProfile(data);
-      })
-      .catch(() => {
-        if (!cancelled) setProfile(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [context]);
+    refresh();
+    const expire = () => { setProfile(null); setLoading(false); };
+    window.addEventListener("meridian:session-expired", expire);
+    return () => window.removeEventListener("meridian:session-expired", expire);
+  }, [refresh]);
 
-  const selectRole = useCallback((role, userId) => {
-    const next = { role, userId: userId || null };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    setContext(next);
+  const signIn = useCallback(async (username, password) => {
+    const session = await authenticate(username, password);
+    setProfile(session.user);
+    return session.user;
   }, []);
-
-  const signOut = useCallback(() => {
-    localStorage.removeItem(STORAGE_KEY);
-    setContext(null);
-    setProfile(null);
-  }, []);
-
-  const value = useMemo(
-    () => ({ role: context?.role ?? null, userId: context?.userId ?? null, profile, selectRole, signOut }),
-    [context, profile, selectRole, signOut],
-  );
+  const signOut = useCallback(async () => {
+    try { if (profile) await endSession(); } finally { setProfile(null); }
+  }, [profile]);
+  const hasPermission = useCallback((permission) => Boolean(profile?.permissions?.includes(permission)), [profile]);
+  const value = useMemo(() => ({
+    profile, userId: profile?.user_id ?? null, role: profile?.roles?.[0] ?? null,
+    loading, signIn, signOut, refresh, hasPermission,
+  }), [profile, loading, signIn, signOut, refresh, hasPermission]);
 
   return <UserContext.Provider value={value}>{children}</UserContext.Provider>;
 }

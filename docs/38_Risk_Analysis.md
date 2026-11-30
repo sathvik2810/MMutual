@@ -658,7 +658,7 @@ A service outage could interrupt processing.
 
 The architecture should support replacing external components where practical.
 
-For the MVP, a local OCR engine such as Tesseract can reduce dependency on external OCR services.
+The MVP runs PaddleOCR locally as the primary engine, with local Tesseract fallback; neither depends on an external OCR service.
 
 ---
 

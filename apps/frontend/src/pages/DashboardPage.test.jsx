@@ -15,6 +15,7 @@ vi.mock("../api/dashboard.js", () => ({
     Promise.resolve({ average_processing_time: 12.3, ocr_success_rate: 97.1, validation_success_rate: 94.8, manual_review_rate: 19.0 }),
   ),
 }));
+vi.mock("../api/cheques.js", () => ({ listCheques: vi.fn(() => Promise.resolve({ cheques: [], total: 0, page: 1 })) }));
 
 describe("DashboardPage", () => {
   it("renders real backend-derived metrics, not fabricated values", async () => {

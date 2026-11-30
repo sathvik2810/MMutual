@@ -6,11 +6,11 @@ Accepted
 
 ## Decision
 
-The system exposes a **REST API** under URL-path versioning (`/api/v1/`), using **JSON** request/response bodies and **JWT bearer authentication** for protected endpoints. **`docs/26_API_Specification.md` is the canonical endpoint contract** — where other documents describe an endpoint differently, `26_API_Specification.md` governs.
+The system exposes a **REST API** under URL-path versioning (`/api/v1/`), using **JSON** request/response bodies and **server-managed opaque session cookies** for protected endpoints. **`docs/26_API_Specification.md` is the canonical endpoint contract** — where other documents describe an endpoint differently, `26_API_Specification.md` governs.
 
 ## Context
 
-Every document that describes the API — `03_Proposed_Solution.md`, `04_Requirements.md`, `08_System_Architecture.md`, `09_Component_Architecture.md`, `11_Technology_Stack.md`, and especially the dedicated `26_API_Specification.md` — describes REST with JSON exclusively; no alternative paradigm (GraphQL, gRPC, SOAP) is mentioned or considered anywhere in the documentation. `26_API_Specification.md` documents a base URL of `http://localhost:8000/api/v1` (development), a standard error envelope (`{"error": {"code", "message", "request_id"}}`), a standard set of HTTP status codes, and `Authorization: Bearer <JWT_TOKEN>` for protected routes — consistent with `FR-039` (Authentication) and `FR-040` (Role-Based Access Control).
+Every document that describes the API — `03_Proposed_Solution.md`, `04_Requirements.md`, `08_System_Architecture.md`, `09_Component_Architecture.md`, `11_Technology_Stack.md`, and especially the dedicated `26_API_Specification.md` — describes REST with JSON exclusively; no alternative paradigm (GraphQL, gRPC, SOAP) is mentioned or considered anywhere in the documentation. `26_API_Specification.md` documents a base URL of `http://localhost:8000/api/v1` (development), a standard error envelope (`{"error": {"code", "message", "request_id"}}`), and the standard HTTP status codes.
 
 Three module-level documents, however, defined endpoint paths for the same operations that do not match `26_API_Specification.md`'s nested, per-cheque path structure:
 
@@ -29,7 +29,7 @@ Three module-level documents, however, defined endpoint paths for the same opera
 
 ## Selected Approach
 
-REST, JSON, `/api/v1/` versioning, JWT bearer auth, and the exact endpoint list, request/response shapes, status codes, and error envelope defined in `26_API_Specification.md`. `21_Risk_Scoring.md`, `22_Decision_Engine.md`, and `23_Manual_Review_Workflow.md` have been updated to reference the canonical paths shown above instead of their previously divergent ones.
+REST, JSON, `/api/v1/` versioning, server-managed opaque session-cookie authentication with CSRF protection, and the endpoint contract defined in `26_API_Specification.md`. This amends the earlier JWT bearer proposal: the implemented cookie session is documented in `26_API_Specification.md` and `43_Authentication_and_RBAC_Implementation.md`. `21_Risk_Scoring.md`, `22_Decision_Engine.md`, and `23_Manual_Review_Workflow.md` use the canonical paths shown above.
 
 ## Reason for Selection
 

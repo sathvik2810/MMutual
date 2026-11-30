@@ -30,6 +30,11 @@ vi.mock("../api/cheques.js", () => ({
   runDecision: runDecisionMock,
 }));
 
+vi.mock("../context/UserContext.jsx", async () => {
+  const actual = await vi.importActual("../context/UserContext.jsx");
+  return { ...actual, useUser: () => ({ hasPermission: () => false }) };
+});
+
 const BASE_RECORD = {
   cheque_id: "CHK-1", file_name: "cheque.png", file_type: "image/png", file_size: 1024,
   input_source: "UPLOAD", upload_timestamp: "2026-08-12T10:00:00Z", file_hash: "abc",
@@ -70,6 +75,16 @@ const FULLY_PROCESSED_RECORD = {
 };
 
 describe("ChequeDetailPage", () => {
+  it("does not request or show audit history without audit.view", async () => {
+    getChequeMock.mockResolvedValue({ ...BASE_RECORD });
+
+    renderWithProviders(<ChequeDetailPage />, { route: "/cheques/CHK-1", path: "/cheques/:chequeId" });
+
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Cheque CHK-1" })).toBeInTheDocument());
+    expect(screen.queryByRole("button", { name: "Audit" })).not.toBeInTheDocument();
+    expect(getAuditHistoryMock).not.toHaveBeenCalled();
+  });
+
   it("shows pending stages and a working 'run next stage' action for a freshly-uploaded cheque", async () => {
     getChequeMock.mockResolvedValue({ ...BASE_RECORD });
     runOcrMock.mockResolvedValue({ cheque_id: "CHK-1", status: "COMPLETED", ocr_confidence: 96 });

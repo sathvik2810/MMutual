@@ -15,7 +15,7 @@ Early project documentation (`03_Proposed_Solution.md`, `04_Requirements.md`) re
 The backend must support:
 
 * A REST API consumed by a React-based frontend (see ADR-0007).
-* An OCR pipeline built around Tesseract/PyTesseract and OpenCV (see ADR-0002).
+* An OCR pipeline using PaddleOCR as primary, Tesseract/PyTesseract as fallback, and OpenCV preprocessing (see ADR-0002).
 * Structured request/response validation for cheque, validation, fraud, risk, and decision payloads.
 * Auto-generated API documentation to support development and testing (`36_Development_Guidelines.md` and `26_API_Specification.md` both assume interactive API docs are available).
 * Asynchronous I/O suitability for future scaling (`NFR-005` — stateless API services, background processing, worker queues).

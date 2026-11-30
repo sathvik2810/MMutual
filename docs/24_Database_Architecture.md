@@ -336,7 +336,7 @@ The `ocr_results` table stores OCR processing information.
 | -------------------- | ----------------------------- |
 | `ocr_id`             | Unique OCR result             |
 | `cheque_id`          | Associated cheque             |
-| `engine_name`        | Tesseract / Vision API / etc. |
+| `engine_name`        | PaddleOCR or Tesseract (fallback) |
 | `engine_version`     | OCR engine version            |
 | `raw_text`           | Extracted text                |
 | `confidence_score`   | Overall OCR confidence        |

@@ -19,7 +19,7 @@ const TERMINAL_STATUSES = ["CLOSED"];
 
 export default function ReviewDetailPage() {
   const { reviewCaseId } = useParams();
-  const { userId } = useUser();
+  const { userId, hasPermission } = useUser();
   const { notify } = useNotifications();
   const navigate = useNavigate();
   const [comment, setComment] = useState("");
@@ -32,7 +32,7 @@ export default function ReviewDetailPage() {
     setBusy(true);
     setActionError(null);
     try {
-      await assignReviewCase(reviewCaseId, userId || "USR-DEV");
+      await assignReviewCase(reviewCaseId, userId);
       notify("Case assigned to you.", "success");
       await refetch();
     } catch (err) {
@@ -188,6 +188,7 @@ export default function ReviewDetailPage() {
               />
             </div>
             <div className="flex gap-2">
+              {hasPermission("cheque.approve") &&
               <button
                 type="button"
                 onClick={() => handleComplete("APPROVE")}
@@ -195,7 +196,8 @@ export default function ReviewDetailPage() {
                 className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-40"
               >
                 Approve
-              </button>
+              </button>}
+              {hasPermission("cheque.reject") &&
               <button
                 type="button"
                 onClick={() => handleComplete("REJECT")}
@@ -203,7 +205,7 @@ export default function ReviewDetailPage() {
                 className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-40"
               >
                 Reject
-              </button>
+              </button>}
             </div>
             {actionError && <ErrorState error={actionError} />}
           </div>

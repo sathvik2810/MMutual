@@ -341,7 +341,7 @@ Example:
 
 ```text
 DATABASE_URL=your_database_url
-OCR_ENGINE=tesseract
+# OCR engine is PaddleOCR primary; Tesseract fallback is automatic (no OCR_ENGINE setting)
 API_KEY=your_api_key
 ```
 

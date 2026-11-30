@@ -319,7 +319,8 @@ The system should support an abstraction layer around the OCR provider.
 
 This allows the implementation to use an engine such as:
 
-* Tesseract
+* PaddleOCR (primary)
+* Tesseract (fallback)
 * Google Vision
 * Azure AI Vision
 
@@ -884,7 +885,7 @@ This separation should only be introduced if actual scalability, operational, or
 | Backend                | Python                                                      |
 | API                    | REST                                                        |
 | Image Processing       | OpenCV                                                      |
-| OCR                    | Tesseract / Cloud OCR                                       |
+| OCR                    | PaddleOCR (primary) / Tesseract fallback                                       |
 | AI/ML                  | Python / Scikit-learn / TensorFlow where required           |
 | Database               | PostgreSQL                                                  |
 | Data Processing        | Pandas / NumPy where appropriate                            |

@@ -363,7 +363,8 @@ The OCR component converts image information into text.
 
 ## Possible OCR Implementations
 
-* Tesseract
+* PaddleOCR (primary)
+* Tesseract (fallback)
 * Google Vision
 * Azure AI Vision
 

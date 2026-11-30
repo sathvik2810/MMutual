@@ -14,6 +14,7 @@ function ImageSlot({ chequeId, variant, label }) {
   return (
     <img
       src={imageUrl(chequeId, variant)}
+      crossOrigin="use-credentials"
       alt={`${label} cheque`}
       className="h-48 w-full rounded-md border border-slate-200 object-contain bg-slate-50"
       onError={() => setFailed(true)}

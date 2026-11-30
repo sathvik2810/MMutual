@@ -47,7 +47,15 @@ def test_deterministic_uuid_differs_across_entity_types_for_the_same_key():
     assert a != b
 
 
-def test_seed_main_reports_and_exits_when_no_database_reachable(capsys):
+def test_seed_main_reports_and_exits_when_no_database_reachable(capsys, monkeypatch):
+    from app.core import database
+
+    monkeypatch.setattr(database, "check_database_connection", lambda: False)
+
+    def unexpected_session():
+        raise AssertionError("seed main must exit before opening a database session")
+
+    monkeypatch.setattr(database, "SessionLocal", unexpected_session)
     exit_code = _seed.main()
     captured = capsys.readouterr()
     assert exit_code == 1

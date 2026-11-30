@@ -1,18 +1,18 @@
 """Milestone 8 integration tests: repository-factory fallback behavior,
 the new audit-trail API endpoint, and full-pipeline persistence through
-the (in this environment, in-memory-fallback) repository layer.
+the in-memory repository layer. Importing this module does not probe or
+connect to PostgreSQL.
 
 Tests that genuinely require a live PostgreSQL server (persistence
 after an application restart, transaction rollback, database-level
-uniqueness-constraint enforcement) are explicitly marked `xfail`/skipped
-with a clear reason rather than faked against SQLite or omitted
-silently -- see test_database_models_unit.py's module docstring and the
-Milestone 8 report for the full explanation of why no live PostgreSQL
-was available in this environment.
+uniqueness-constraint enforcement) are skipped by default and require the
+explicit MERIDIAN_ENABLE_POSTGRES_INTEGRATION_TESTS=1 opt-in. Use that only
+with an isolated test database; no SQLite substitute is used.
 """
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pandas as pd
@@ -37,12 +37,10 @@ DATA_DIR = REPO_ROOT / "data"
 GROUND_TRUTH_PATH = DATA_DIR / "test_data" / "cheques_ground_truth.csv"
 REAL_BANKING_DATA_DIR = DATA_DIR / "mock_banking_data"
 
-_NO_LIVE_POSTGRES = not check_database_connection()
+_NO_LIVE_POSTGRES = os.environ.get("MERIDIAN_ENABLE_POSTGRES_INTEGRATION_TESTS") != "1"
 _SKIP_REASON = (
-    "No live PostgreSQL server is reachable in this environment "
-    "(no DATABASE_URL points to a running server) -- this scenario can only be genuinely verified "
-    "against a real PostgreSQL instance, and this project's own "
-    "instructions forbid substituting SQLite to fake the result."
+    "Set MERIDIAN_ENABLE_POSTGRES_INTEGRATION_TESTS=1 only when configured "
+    "to use an isolated PostgreSQL test database."
 )
 
 
@@ -70,9 +68,11 @@ _SAMPLES = _ground_truth()
 # Repository-factory fallback behavior
 # ----------------------------------------------------------------------
 
-def test_no_live_postgresql_confirmed_unavailable_in_this_environment():
-    # Client/container executables may be installed without a running
-    # PostgreSQL server; availability is determined by connectivity.
+def test_no_live_postgresql_confirmed_unavailable_in_this_environment(monkeypatch):
+    def connection_failure():
+        raise OSError("simulated database connection failure")
+
+    monkeypatch.setattr("app.core.database.engine.connect", connection_failure)
     assert check_database_connection() is False
 
 

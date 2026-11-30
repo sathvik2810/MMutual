@@ -5,6 +5,8 @@ interface exactly so app.services.review.review_service does not change.
 
 from __future__ import annotations
 
+import uuid
+
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.database import SessionLocal
@@ -92,7 +94,7 @@ class PostgresReviewCaseRepository:
             elif key == "priority":
                 row.priority = value
             elif key == "assigned_reviewer_id":
-                row.assigned_reviewer_id = None  # reviewer_id is a plain string identifier, not a users.user_id FK yet (no auth/user table wired -- see Milestone 8 report)
+                row.assigned_reviewer_id = uuid.UUID(str(value)) if value else None
             elif key == "reviewer_decision":
                 row.reviewer_decision = value
             elif key == "reviewer_comment":

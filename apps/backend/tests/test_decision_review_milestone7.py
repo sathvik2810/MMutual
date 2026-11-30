@@ -233,11 +233,13 @@ def test_post_then_get_decision_consistent():
 # Review API contract + authorization
 # ----------------------------------------------------------------------
 
+@pytest.mark.auth_boundary
 def test_review_queue_requires_authentication():
     resp = client.get("/api/v1/reviews")
     assert resp.status_code == 401
 
 
+@pytest.mark.auth_boundary
 def test_review_queue_rejects_unrecognized_role():
     resp = client.get("/api/v1/reviews", headers={"X-User-Role": "NOT_A_ROLE"})
     assert resp.status_code == 401

@@ -21,6 +21,8 @@ The security architecture of the **Mass-Mutual_Project** follows the principles 
 
 The prototype will use **mock/synthetic banking data** for development and demonstration. No real customer banking credentials or production banking data will be required.
 
+**Current implementation:** employee login uses PostgreSQL-backed identities, Argon2id password hashes, opaque server-managed session cookies, and database-resolved permissions. This replaces proposal examples in this document that refer to access tokens or JWTs. See [Authentication and RBAC Implementation](43_Authentication_and_RBAC_Implementation.md) for the implemented endpoints, cookie/CSRF behavior, role matrix, bootstrap procedure, and current limits.
+
 ---
 
 # 2. Security Objectives
@@ -446,13 +448,12 @@ Application Configuration
 Backend Services
 ```
 
-Example configuration:
+Example configuration (the application does not currently use JWT tokens):
 
 ```text
 DATABASE_URL
 SECRET_KEY
 OCR_API_KEY
-JWT_SECRET
 ```
 
 These values should not be committed to GitHub.

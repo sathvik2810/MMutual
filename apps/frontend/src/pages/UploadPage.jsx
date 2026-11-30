@@ -67,10 +67,13 @@ export default function UploadPage() {
   }
 
   return (
-    <div className="max-w-2xl space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold text-slate-900">Upload Cheque</h1>
-        <p className="text-sm text-slate-500">Upload a cheque image or PDF for automated processing.</p>
+    <div className="upload-page space-y-6">
+      <div className="page-heading">
+        <div>
+          <span className="eyebrow">CHEQUE INTAKE</span>
+          <h1 className="text-xl font-semibold text-slate-900">Start a new deposit</h1>
+          <p className="text-sm text-slate-500">Add a cheque image or PDF to begin its processing workflow.</p>
+        </div>
       </div>
 
       <div
@@ -80,12 +83,16 @@ export default function UploadPage() {
         }}
         onDragLeave={() => setDragActive(false)}
         onDrop={handleDrop}
-        className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-10 text-center transition ${
+        className={`upload-dropzone flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-10 text-center transition ${
           dragActive ? "border-slate-500 bg-slate-100" : "border-slate-300 bg-white"
         }`}
+        role="region"
+        aria-label="Cheque file drop area"
       >
-        <p className="text-sm text-slate-600">Drag and drop a cheque image or PDF here</p>
-        <p className="mt-1 text-xs text-slate-400">JPEG, PNG, TIFF or PDF, up to {MAX_SIZE_MB} MB</p>
+        <span className="upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 15V4m0 0L8 8m4-4 4 4M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
+        <p className="text-sm font-semibold text-slate-700">Drag and drop a cheque file</p>
+        <p className="mt-1 text-xs text-slate-400">or choose a file from your device</p>
+        <p className="mt-3 text-xs text-slate-400">JPEG, PNG, TIFF or PDF, up to {MAX_SIZE_MB} MB</p>
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
@@ -124,6 +131,8 @@ export default function UploadPage() {
           </button>
         </div>
       )}
+
+      {uploading && <div className="upload-progress" role="status" aria-live="polite"><span className="progress-track"><i /></span><span>Uploading securely. Please keep this page open.</span></div>}
 
       {uploadError && (
         <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700" data-testid="upload-api-error">

@@ -43,7 +43,7 @@ Dashboard & Reports
 | Frontend          | React.js                  | User interface and dashboard                   |
 | Styling           | HTML5, CSS3, Tailwind CSS | UI structure and styling                       |
 | Backend           | Python + FastAPI          | REST APIs and application logic                |
-| OCR               | Tesseract OCR             | Extract text from cheque images                |
+| OCR               | PaddleOCR; Tesseract fallback | Extract text from cheque images             |
 | Image Processing  | OpenCV                    | Image enhancement and cheque analysis          |
 | AI/ML             | Python, Scikit-learn      | Fraud detection and anomaly detection          |
 | Deep Learning     | TensorFlow/PyTorch        | Advanced fraud/signature models if required    |
@@ -167,7 +167,8 @@ OpenCV
 Pandas
 NumPy
 Scikit-learn
-PyTesseract
+PaddleOCR
+PyTesseract (fallback adapter)
 FastAPI
 SQLAlchemy
 PyTest
@@ -213,9 +214,9 @@ docs/26_API_Specification.md
 
 # 6. OCR Technology
 
-## 6.1 Tesseract OCR
+## 6.1 PaddleOCR and Tesseract Fallback
 
-For the initial prototype, **Tesseract OCR** will be used as the primary OCR engine.
+The implemented backend uses **PaddleOCR as the primary OCR engine** and **Tesseract through PyTesseract as an automatic fallback** when PaddleOCR is unavailable or provides insufficient field evidence.
 
 It will extract information such as:
 
@@ -234,7 +235,7 @@ Cheque Image
      ↓
 OpenCV Preprocessing
      ↓
-Tesseract OCR
+PaddleOCR (Tesseract fallback)
      ↓
 Raw Text
      ↓
@@ -255,7 +256,7 @@ Possible alternatives include:
 * Azure AI Vision
 * AWS Textract
 
-These alternatives can be evaluated if Tesseract does not provide the required accuracy for particular cheque layouts or image conditions.
+These cloud alternatives are not used by the current implementation; the local Tesseract fallback is selected only when the PaddleOCR result is unavailable or insufficient.
 
 ---
 
@@ -717,7 +718,7 @@ Backend
 → Python + FastAPI
 
 OCR
-→ Tesseract OCR
+→ PaddleOCR (Tesseract fallback)
 
 Image Processing
 → OpenCV
@@ -760,7 +761,7 @@ Cloud
 | **Tailwind CSS** | Fast and consistent UI development                                  |
 | **Python**       | Strong ecosystem for OCR, computer vision, ML and data processing   |
 | **FastAPI**      | Lightweight, fast and suitable for REST APIs                        |
-| **Tesseract**    | Open-source OCR suitable for the initial prototype                  |
+| **PaddleOCR**    | Primary local OCR engine; Tesseract is the automatic fallback       |
 | **OpenCV**       | Strong image-processing and computer-vision capabilities            |
 | **Scikit-learn** | Suitable for fraud/anomaly models and evaluation                    |
 | **PostgreSQL**   | Reliable relational database for structured banking/processing data |
@@ -778,7 +779,7 @@ Cloud
 | ------------------------ | --------------------------------------- |
 | Cheque upload            | React + FastAPI                         |
 | JPEG/PNG/PDF support     | Python + image/PDF processing libraries |
-| OCR extraction           | Tesseract OCR                           |
+| OCR extraction           | PaddleOCR; Tesseract fallback           |
 | Image enhancement        | OpenCV                                  |
 | Cheque field extraction  | Python + OCR + rule-based parsing       |
 | Account validation       | FastAPI + PostgreSQL                    |
@@ -809,7 +810,7 @@ For example:
                       │
           ┌───────────┼───────────┐
           ▼           ▼           ▼
-      Tesseract    Google       Azure
+      PaddleOCR    Tesseract    Google/Azure
         OCR        Vision      AI Vision
 ```
 
@@ -846,7 +847,7 @@ This makes the prototype easier to develop while keeping the architecture suitab
 └───────┬───────────────┬──────────────┬──────────────┘
         │               │              │
         ▼               ▼              ▼
-   OpenCV           Tesseract      ML/AI Models
+   OpenCV           PaddleOCR + Tesseract fallback      ML/AI Models
         │               │              │
         └───────────────┼──────────────┘
                         ▼

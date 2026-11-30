@@ -25,7 +25,7 @@ Image Preprocessing
       ↓
 ┌──────────────────────┐
 │     OCR Engine       │
-│     Tesseract OCR    │
+│     PaddleOCR    │
 └──────────┬───────────┘
            ↓
       Raw OCR Text
@@ -58,40 +58,35 @@ The 95% figure is a **target to be measured using the project's sample/test data
 
 # 3. Selected OCR Technology
 
-## 3.1 Tesseract OCR
+## 3.1 PaddleOCR with Tesseract Fallback
 
-The MVP will use **Tesseract OCR** as the primary OCR engine.
+The implemented MVP uses **PaddleOCR** as its primary OCR engine. The backend lazily initializes PaddleOCR and runs it against the preprocessed cheque image. **Tesseract through PyTesseract is retained as an automatic fallback** when PaddleOCR is unavailable or its output is insufficient.
 
-Tesseract is suitable for this project because it:
+PaddleOCR is used because it provides local text detection and recognition with text-line bounding boxes and confidence scores. Tesseract is also packaged as a local fallback engine.
 
-* Is open source.
-* Can be integrated with Python.
-* Works with OpenCV.
-* Supports multiple languages.
-* Can return recognized text and confidence information.
-* Is suitable for prototyping and experimentation.
-
-Python can communicate with Tesseract through a wrapper such as **PyTesseract**.
+PaddleOCR is called directly from the Python backend. The adapter normalizes its output into the project OCR result model. The fallback adapter calls native Tesseract through **PyTesseract**.
 
 Architecture:
 
 ```text
 Python Backend
-      ↓
-PyTesseract
-      ↓
-Tesseract OCR Engine
-      ↓
-OCR Result
+      |
+PaddleOCR adapter (primary)
+      |
+OCR result, unless unusable or incomplete
+      |
+Tesseract adapter (fallback when needed)
+      |
+Use fallback only when usable and stronger
 ```
 
 ---
 
-# 4. Why Tesseract Is Selected for the MVP
+# 4. OCR Engine Selection and Fallback
 
 The project is initially intended as a prototype using synthetic/sample cheque data.
 
-Therefore, Tesseract provides a practical starting point without requiring a paid cloud OCR service.
+PaddleOCR and the Tesseract fallback run locally; the current implementation does not call a cloud OCR service.
 
 The architecture will remain modular so that cloud OCR services can be evaluated later if required.
 
@@ -137,7 +132,7 @@ The complete OCR workflow is:
               OCR Configuration
                        │
                        ▼
-              Tesseract OCR
+              PaddleOCR (Tesseract fallback)
                        │
                        ▼
                   Raw Text
@@ -161,7 +156,7 @@ The complete OCR workflow is:
 
 # 7. OCR Configuration
 
-Tesseract can be configured according to the type of cheque image.
+PaddleOCR is configured for English; optional document orientation, unwarping, and text-line orientation stages are disabled because preprocessing already normalizes the image.
 
 Important configuration parameters include:
 
@@ -242,7 +237,7 @@ This raw text should be stored separately from the structured fields.
 
 # 10. OCR Bounding Boxes
 
-Tesseract can provide the approximate location of recognized text.
+Both adapters return recognized text with approximate bounding boxes and confidence. PaddleOCR detects text lines; the adapter orders those boxes for downstream extraction.
 
 Example:
 
@@ -841,7 +836,7 @@ These numbers are **illustrative only**. The actual project should report measur
 The OCR Engine shall:
 
 1. Receive preprocessed cheque images.
-2. Process supported cheque images using Tesseract OCR.
+2. Process supported cheque images using PaddleOCR, with Tesseract as an automatic fallback.
 3. Extract raw textual information.
 4. Provide OCR confidence information where available.
 5. Support field-specific OCR strategies.
@@ -879,7 +874,7 @@ OCR failures should be handled gracefully.
 
 ### Maintainability
 
-The OCR engine should be implemented as an independent service/module so that Tesseract can later be replaced by another OCR provider if required.
+The OCR engine is implemented behind a provider-neutral adapter interface. PaddleOCR is primary and Tesseract is the current fallback; either adapter can be replaced independently.
 
 ### Scalability
 
@@ -984,7 +979,7 @@ Those functions belong to subsequent modules.
 ┌─────────────────────────────┐
 │ 14 OCR Engine               │
 │                             │
-│ Tesseract + PyTesseract     │
+│ PaddleOCR + Tesseract fallback     │
 └──────────────┬──────────────┘
                │
                │ Raw OCR Result
@@ -1021,7 +1016,7 @@ Cheque Image
      ↓
 Image Preprocessing
      ↓
-Tesseract OCR
+PaddleOCR (Tesseract fallback)
      ↓
 Raw Text
      ↓
@@ -1084,4 +1079,4 @@ The OCR Engine is therefore designed as a **separate, replaceable service/module
 └──────────────────────────────────────────────────┘
 ```
 
-**Key implementation decision:** for our `Mass-Mutual-Project` MVP, we will use **Python + Tesseract/PyTesseract + OpenCV**, evaluate OCR against our own synthetic cheque dataset, and only claim the **≥95% OCR target** if our measured test results actually achieve it.
+**Key implementation decision:** the `Mass-Mutual-Project` MVP uses **Python + PaddleOCR (primary) + Tesseract/PyTesseract (fallback) + OpenCV**. OCR accuracy is evaluated against the project dataset; the **95% target** is claimed only if measured results achieve it.

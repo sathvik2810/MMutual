@@ -19,7 +19,10 @@ from __future__ import annotations
 from datetime import date as date_type
 from datetime import datetime
 
+from sqlalchemy import cast, func, literal
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.dialects.postgresql import JSONB
 
 from app.core.database import SessionLocal
 from app.models.cheque import Cheque
@@ -56,7 +59,7 @@ class PostgresChequeRepository:
     # -- public Protocol surface ----------------------------------------
 
     def save(self, cheque_id: str, record: dict) -> None:
-        with self._session_factory() as session:
+        with self._session_factory.begin() as session:
             cheque = session.get(Cheque, cheque_id)
             if cheque is None:
                 cheque = Cheque(cheque_id=cheque_id, image_path="", file_type="")
@@ -66,7 +69,6 @@ class PostgresChequeRepository:
                 if key not in _KNOWN_TOP_LEVEL_KEYS or value is None:
                     continue
                 self._route_update(session, cheque, key, value)
-            session.commit()
 
     def get(self, cheque_id: str) -> dict | None:
         with self._session_factory() as session:
@@ -76,7 +78,7 @@ class PostgresChequeRepository:
             return self._to_dict(cheque)
 
     def update(self, cheque_id: str, updates: dict) -> None:
-        with self._session_factory() as session:
+        with self._session_factory.begin() as session:
             cheque = session.get(Cheque, cheque_id)
             if cheque is None:
                 raise KeyError(cheque_id)
@@ -84,7 +86,6 @@ class PostgresChequeRepository:
             for key, value in updates.items():
                 if key in _KNOWN_TOP_LEVEL_KEYS and value is not None:
                     self._route_update(session, cheque, key, value)
-            session.commit()
 
     def list_all(self) -> list[dict]:
         with self._session_factory() as session:
@@ -136,30 +137,55 @@ class PostgresChequeRepository:
         cheque.cheque_date = _parse_date(_field("date"))
         cheque.routing_transit_number = _field("routing_transit_number")
 
-        ocr_row = session.query(OCRResult).filter_by(cheque_id=cheque.cheque_id).one_or_none()
-        if ocr_row is None:
-            ocr_row = OCRResult(cheque_id=cheque.cheque_id, engine_name="Tesseract", status="SUCCESS")
-            session.add(ocr_row)
-        ocr_row.extracted_fields = fields
-        merged = dict(ocr_row.full_result or {})
-        merged["extraction"] = extraction
-        ocr_row.full_result = merged
+        values = {
+            "cheque_id": cheque.cheque_id,
+            "engine_name": "Tesseract",
+            "status": "SUCCESS",
+            "extracted_fields": fields,
+            "full_result": {"extraction": extraction},
+        }
+        statement = pg_insert(OCRResult).values(**values)
+        excluded = statement.excluded
+        statement = statement.on_conflict_do_update(
+            index_elements=[OCRResult.cheque_id],
+            set_={
+                "extracted_fields": excluded.extracted_fields,
+                "full_result": func.coalesce(
+                    OCRResult.full_result, cast(literal("{}"), JSONB)
+                ).op("||")(excluded.full_result),
+            },
+        )
+        session.scalars(statement.returning(OCRResult).execution_options(populate_existing=True)).one()
 
     def _apply_ocr(self, session: Session, cheque: Cheque, ocr: dict) -> None:
-        ocr_row = session.query(OCRResult).filter_by(cheque_id=cheque.cheque_id).one_or_none()
-        if ocr_row is None:
-            ocr_row = OCRResult(cheque_id=cheque.cheque_id, engine_name=ocr.get("engine_name", "Tesseract"), status=ocr.get("ocr_status", "SUCCESS"))
-            session.add(ocr_row)
-        ocr_row.engine_name = ocr.get("engine_name", ocr_row.engine_name)
-        ocr_row.engine_version = ocr.get("engine_version")
-        ocr_row.raw_text = ocr.get("raw_text")
-        ocr_row.confidence_score = ocr.get("average_confidence")
-        ocr_row.processing_time_ms = int(ocr.get("processing_time_ms") or 0) or None
-        ocr_row.status = ocr.get("ocr_status", ocr_row.status)
-        ocr_row.error_message = ocr.get("error_message")
-        merged = dict(ocr_row.full_result or {})
-        merged["ocr"] = ocr
-        ocr_row.full_result = merged
+        values = {
+            "cheque_id": cheque.cheque_id,
+            "engine_name": ocr.get("engine_name", "Tesseract"),
+            "engine_version": ocr.get("engine_version"),
+            "raw_text": ocr.get("raw_text"),
+            "confidence_score": ocr.get("average_confidence"),
+            "processing_time_ms": int(ocr.get("processing_time_ms") or 0) or None,
+            "status": ocr.get("ocr_status", "SUCCESS"),
+            "error_message": ocr.get("error_message"),
+            "full_result": {"ocr": ocr},
+        }
+        statement = pg_insert(OCRResult).values(**values)
+        excluded = statement.excluded
+        statement = statement.on_conflict_do_update(
+            index_elements=[OCRResult.cheque_id],
+            set_={
+                key: getattr(excluded, key)
+                for key in (
+                    "engine_name", "engine_version", "raw_text", "confidence_score",
+                    "processing_time_ms", "status", "error_message",
+                )
+            } | {
+                "full_result": func.coalesce(
+                    OCRResult.full_result, cast(literal("{}"), JSONB)
+                ).op("||")(excluded.full_result),
+            },
+        )
+        session.scalars(statement.returning(OCRResult).execution_options(populate_existing=True)).one()
 
     def _apply_validation(self, session: Session, cheque: Cheque, validation: dict) -> None:
         checks = validation.get("checks", {})

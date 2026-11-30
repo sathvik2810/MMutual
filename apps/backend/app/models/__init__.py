@@ -9,6 +9,7 @@ resolve correctly.
 from __future__ import annotations
 
 from app.models.audit import AuditLog
+from app.models.auth import AuthenticationAuditEvent, LoginAttempt, Permission, Role, RolePermission, UserRole, UserSession
 from app.models.banking import (
     BankAccount,
     ChequeIssuance,
@@ -33,6 +34,13 @@ from app.models.review import ManualReviewCase, User
 
 __all__ = [
     "AuditLog",
+    "AuthenticationAuditEvent",
+    "LoginAttempt",
+    "Permission",
+    "Role",
+    "RolePermission",
+    "UserRole",
+    "UserSession",
     "BankAccount",
     "ChequeIssuance",
     "Customer",

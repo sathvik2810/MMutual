@@ -7,8 +7,8 @@ FastAPI backend and React/Vite dashboard for cheque image extraction, validation
 - Windows PowerShell
 - 64-bit Python 3.11
 - Node.js and npm
-- Tesseract OCR installed and available on `PATH` (or configure `tesseract_cmd_path`)
-- PaddleOCR models may download on the first OCR request; Tesseract is the fallback engine.
+- Tesseract OCR installed and available on `PATH` (or configure `tesseract_cmd_path`); it is used as the automatic fallback
+- PaddleOCR is the primary OCR engine; its models may download on the first OCR request. Tesseract is used as a fallback when PaddleOCR is unavailable or its extracted field evidence is insufficient.
 
 No deleted samples, labels, or mock banking tables are needed. The evaluator renders pages from the current PDF in memory; it does not regenerate or restore data files.
 
@@ -21,7 +21,16 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup-backend.ps1
 powershell -ExecutionPolicy Bypass -File .\scripts\setup-frontend.ps1
 ```
 
-The backend setup creates `apps/backend/.venv311` using Python 3.11 and installs `apps/backend/requirements.txt`. The frontend setup uses `npm ci` and the committed lockfile. Copy `.env.example` files to `.env` when needed and configure local services. PostgreSQL is optional for a local demonstration; without it, runtime persistence and banking-history checks are limited to the configured fallback and current process.
+The backend setup creates `apps/backend/.venv311` using Python 3.11 and installs `apps/backend/requirements.txt`. The frontend setup uses `npm ci` and the committed lockfile. Copy `.env.example` files to `.env` when needed and configure local services. PostgreSQL is required for employee login, sessions, and RBAC. After starting PostgreSQL and configuring the backend `.env`, run the migration and create the first employee Administrator interactively:
+
+```powershell
+cd apps\backend
+.venv311\Scripts\alembic.exe upgrade head
+.venv311\Scripts\python.exe scripts\bootstrap_admin.py
+cd ..\..
+```
+
+Bootstrap prompts for a username, email, and password; no default account or credential is seeded. See [Authentication and RBAC implementation](docs/43_Authentication_and_RBAC_Implementation.md).
 
 ## Run the application
 
@@ -57,6 +66,8 @@ npm.cmd run build
 ```
 
 ## Latest verification
+
+The verification results below are historical (2026-11-27), before employee authentication and RBAC were added. Re-run the commands above after installing the current dependencies and configuring reachable PostgreSQL.
 
 Verification on 2026-11-27 used Python 3.11.9 and the current 31-page PDF. Backend `pytest -q` completed with **409 passed, 74 skipped, and 1 warning**; `pip check` found no broken requirements. The frontend suite completed with **35 passed**, and the Vite production build succeeded. The warning was Paddle's optional missing-`ccache` notice.
 

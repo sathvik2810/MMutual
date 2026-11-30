@@ -43,7 +43,7 @@ The proposed deployment architecture is:
        │ OCR / AI Service│ │ PostgreSQL DB   │ │ File Storage    │
        │                 │ │                 │ │                 │
        │ OpenCV          │ │ Cheque Records  │ │ Cheque Images  │
-       │ Tesseract       │ │ Validation      │ │ Processed Data │
+       PaddleOCR (primary), Tesseract fallback; validation and data remain in the backend
        │ ML Models       │ │ Fraud Results   │ │                 │
        └─────────────────┘ │ Audit Records   │ └─────────────────┘
                            └─────────────────┘

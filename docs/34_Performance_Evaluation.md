@@ -180,7 +180,7 @@ Example:
 Environment:
 OS              → Windows/Linux
 Backend         → Python
-OCR             → Tesseract
+OCR             -> PaddleOCR (Tesseract fallback)
 Database        → PostgreSQL
 ML              → Python / scikit-learn
 Frontend        → React

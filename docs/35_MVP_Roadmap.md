@@ -322,7 +322,7 @@ Extract text from the processed cheque image.
 
 The MVP can use a suitable OCR engine such as:
 
-> **Tesseract OCR**
+> **PaddleOCR (primary), with Tesseract fallback**
 
 The architecture should allow replacement with cloud OCR services such as Google Vision or Azure AI Vision if required later.
 

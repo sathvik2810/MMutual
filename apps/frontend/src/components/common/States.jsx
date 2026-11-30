@@ -20,6 +20,9 @@ export function ErrorState({ error, onRetry, label }) {
   } else if (status === 404) {
     title = "Not found";
     message = error?.message || "The requested resource does not exist.";
+  } else if (status >= 500) {
+    title = "Server error";
+    message = error?.message || "The backend could not complete this request. Try again, and contact support if the problem continues.";
   } else if (error?.name === "NetworkError") {
     title = "Backend unreachable";
     message = "Could not reach the backend service. Confirm it is running and reachable.";

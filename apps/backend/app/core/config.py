@@ -60,8 +60,14 @@ class Settings(BaseSettings):
     app_name: str = "Mass Mutual Cheque Fraud Detection System"
     api_v1_prefix: str = "/api/v1"
 
-    database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/mass_mutual_db"
+    database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5433/mass_mutual_db"
     secret_key: str = "changeme-local-development-only"
+    auth_session_cookie_name: str = "meridian_session"
+    auth_session_lifetime_hours: int = 8
+    auth_cookie_secure: bool | None = None
+    auth_login_max_failures: int = 5
+    auth_login_window_minutes: int = 15
+    auth_login_lockout_minutes: int = 15
 
     # --- Milestone 8: Database connection pool (docs/24 S2, ADR-0003) ---
     database_pool_size: int = 5
@@ -77,7 +83,7 @@ class Settings(BaseSettings):
     use_postgres_repositories: bool = True
 
     log_level: str = "INFO"
-    cors_origins: list[str] = ["http://localhost:3000"]
+    cors_origins: list[str] = ["http://localhost:5173", "http://localhost:3000"]
 
     max_upload_size_mb: int = 10
 

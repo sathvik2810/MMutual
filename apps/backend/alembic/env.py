@@ -1,4 +1,5 @@
 import sys
+import os
 from logging.config import fileConfig
 from pathlib import Path
 
@@ -12,7 +13,16 @@ from alembic import context
 # used throughout apps/backend/tests for the same reason).
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.core.config import settings  # noqa: E402
+_ocr_test_mode = os.environ.get("MERIDIAN_ENABLE_POSTGRES_INTEGRATION_TESTS") == "1"
+if _ocr_test_mode:
+    from app.core.ocr_test_database import validated_ocr_test_database_url  # noqa: E402
+
+    _database_url = validated_ocr_test_database_url().render_as_string(hide_password=True)
+else:
+    from app.core.config import settings  # noqa: E402
+
+    _database_url = settings.database_url
+
 import app.models as models  # noqa: E402, F401 -- registers every table on Base.metadata
 from app.core.database import Base  # noqa: E402
 
@@ -20,10 +30,10 @@ from app.core.database import Base  # noqa: E402
 # access to the values within the .ini file in use.
 config = context.config
 
-# Real database URL comes from the application's own environment-backed
-# settings (docs/24 S30-S31, ADR-0003) rather than a hard-coded value in
-# alembic.ini -- never commit real credentials.
-config.set_main_option("sqlalchemy.url", settings.database_url)
+# Production uses the application settings as before. Explicit OCR test mode
+# uses only the strictly validated dedicated test URL and never falls back to
+# DATABASE_URL or the application .env.
+config.set_main_option("sqlalchemy.url", _database_url.replace("%", "%%"))
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.

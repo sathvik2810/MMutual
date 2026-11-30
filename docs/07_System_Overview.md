@@ -174,7 +174,8 @@ The OCR Engine converts visual cheque information into machine-readable text.
 
 Possible implementations include:
 
-* Tesseract
+* PaddleOCR (primary)
+* Tesseract (fallback)
 * Google Vision
 * Azure AI Vision
 
@@ -445,7 +446,8 @@ The system may interact with the following supporting components:
 
 ### OCR Services
 
-* Tesseract
+* PaddleOCR (primary)
+* Tesseract (fallback)
 * Google Vision
 * Azure AI Vision
 

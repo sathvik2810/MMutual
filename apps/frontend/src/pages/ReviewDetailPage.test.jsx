@@ -16,6 +16,11 @@ vi.mock("../api/reviews.js", () => ({
   completeReviewCase: completeReviewCaseMock,
 }));
 
+vi.mock("../context/UserContext.jsx", async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, useUser: () => ({ userId: "00000000-0000-4000-8000-000000000001", hasPermission: (permission) => ["cheque.review", "cheque.approve", "cheque.reject"].includes(permission) }) };
+});
+
 const CASE = {
   review_case_id: "REV-001", cheque_id: "CHK-001", status: "QUEUED", priority: "HIGH", risk_level: "HIGH",
   trigger_reason: "Signature mismatch", triggered_rules: [],

@@ -1,18 +1,22 @@
 import { useMemo } from "react";
+import { Link } from "react-router-dom";
 import { getDashboardSummary, getFraudStatistics, getProcessingStatistics } from "../api/dashboard.js";
+import { listCheques } from "../api/cheques.js";
 import { BarList } from "../components/common/BarList.jsx";
 import { Card, StatCard } from "../components/common/Card.jsx";
 import { ErrorState, LoadingState } from "../components/common/States.jsx";
 import { useApi } from "../hooks/useApi.js";
 import { formatPercent, formatSeconds } from "../utils/format.js";
+import { formatCurrency } from "../utils/format.js";
 
 async function loadAll() {
-  const [summary, fraudStats, processingStats] = await Promise.all([
+  const [summary, fraudStats, processingStats, recent] = await Promise.all([
     getDashboardSummary(),
     getFraudStatistics(),
     getProcessingStatistics(),
+    listCheques({ page: 1, limit: 5 }),
   ]);
-  return { summary, fraudStats, processingStats };
+  return { summary, fraudStats, processingStats, recent: recent.cheques ?? [] };
 }
 
 export default function DashboardPage() {
@@ -46,15 +50,17 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold text-slate-900">Dashboard</h1>
-        <p className="text-sm text-slate-500">
-          Live metrics computed from persisted cheque records. This deployment uses synthetic/demo data only.
-        </p>
+      <div className="page-heading">
+        <div>
+          <span className="eyebrow">OPERATIONS OVERVIEW</span>
+          <h1 className="text-xl font-semibold text-slate-900">Good day. Here is your portfolio.</h1>
+          <p className="text-sm text-slate-500">Live metrics from cheque records in this workspace.</p>
+        </div>
+        <Link to="/upload" className="primary-action">Start a deposit <span aria-hidden="true">→</span></Link>
       </div>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        <StatCard label="Total Cheques" value={summary.total_cheques} to="/cheques" />
+        <StatCard label="Total cheques" value={summary.total_cheques} to="/cheques" />
         <StatCard label="Approved" value={summary.approved} to="/cheques?status=APPROVED" />
         <StatCard label="Under Review" value={summary.under_review} to="/reviews" />
         <StatCard label="Rejected" value={summary.rejected} to="/cheques?status=REJECTED" />
@@ -105,6 +111,18 @@ export default function DashboardPage() {
           Average OCR confidence: {formatPercent(summary.average_ocr_confidence)}. These are measured values from
           this deployment's own processed cheques, not documentation targets.
         </p>
+      </Card>
+
+      <Card title="Recently received" subtitle="Latest cheque records from this workspace" action={<Link className="text-xs font-medium text-slate-600" to="/cheques">View all</Link>}>
+        {data.recent.length ? <div className="overflow-x-auto"><table className="min-w-full divide-y divide-slate-200 text-sm">
+          <thead><tr className="text-left text-xs uppercase text-slate-500"><th className="py-2 pr-4">Cheque</th><th className="py-2 pr-4">Payee</th><th className="py-2 pr-4">Amount</th><th className="py-2 pr-4">Status</th></tr></thead>
+          <tbody className="divide-y divide-slate-100">{data.recent.map((cheque) => <tr key={cheque.cheque_id}>
+            <td className="py-3 pr-4"><Link className="font-mono text-xs font-semibold text-slate-900" to={`/cheques/${cheque.cheque_id}`}>{cheque.cheque_id}</Link></td>
+            <td className="py-3 pr-4 text-slate-600">{cheque.payee_name || "Not extracted"}</td>
+            <td className="py-3 pr-4 text-slate-600">{formatCurrency(cheque.amount)}</td>
+            <td className="py-3 pr-4 text-slate-600">{(cheque.status || "Unknown").replaceAll("_", " ")}</td>
+          </tr>)}</tbody>
+        </table></div> : <p className="text-sm text-slate-500">No cheque records have been received yet.</p>}
       </Card>
     </div>
   );

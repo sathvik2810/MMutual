@@ -1238,7 +1238,7 @@ Database
 PostgreSQL or configured development database
 
 OCR
-Tesseract / selected OCR engine
+PaddleOCR primary and Tesseract fallback
 
 ML
 Python + OpenCV + ML libraries

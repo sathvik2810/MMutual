@@ -94,7 +94,7 @@ Versioning allows future API changes without breaking existing clients.
 | Data Format        | JSON                 |
 | File Upload        | Multipart Form Data  |
 | Transport          | HTTPS                |
-| Authentication     | JWT / secure session |
+| Authentication     | Server-managed secure session cookie |
 | API Version        | v1                   |
 | Database           | PostgreSQL           |
 | Character Encoding | UTF-8                |
@@ -127,7 +127,7 @@ Health API
 
 # 7. Authentication API
 
-Authentication APIs manage user login and access tokens.
+Authentication APIs manage login and opaque server-side sessions. Session tokens are not returned in JSON or stored in browser local storage.
 
 ## 7.1 Login
 
@@ -154,16 +154,20 @@ Authenticates an authorized system user.
 
 ```json
 {
-  "access_token": "JWT_TOKEN",
-  "token_type": "bearer",
-  "expires_in": 3600,
+  "expires_at": "2026-11-30T12:00:00+00:00",
   "user": {
-    "user_id": "USR-001",
+    "user_id": "<database UUID>",
     "username": "reviewer01",
-    "role": "REVIEWER"
+    "email": "reviewer@example.invalid",
+    "roles": ["REVIEWER"],
+    "permissions": ["cheque.view", "cheque.review", "cheque.approve", "cheque.reject"],
+    "password_change_required": false,
+    "status": "ACTIVE"
   }
 }
 ```
+
+On success the server sets `meridian_session` as an HttpOnly cookie and `meridian_csrf` as a readable CSRF-token cookie. Both are SameSite=Strict; the session is Secure outside development/test. State-changing requests must send the CSRF cookie value in `X-CSRF-Token`. `GET /api/v1/auth/session` returns the current session and permissions; `POST /api/v1/auth/logout` revokes it; `POST /api/v1/auth/change-password` changes the password and revokes other sessions. Login failures are rate limited.
 
 ### Status Codes
 
@@ -360,7 +364,8 @@ GET /api/v1/cheques/{cheque_id}/ocr
 ```json
 {
   "cheque_id": "CHK-2026-000001",
-  "engine": "Tesseract",
+  "engine_name": "PaddleOCR",
+  "engine_version": "<installed version>",
   "confidence_score": 96.8,
   "extracted_data": {
     "cheque_number": "004521",
@@ -1043,7 +1048,8 @@ Protected APIs will require authentication.
 Example:
 
 ```http
-Authorization: Bearer <JWT_TOKEN>
+Cookie: meridian_session=<opaque-session-token>
+X-CSRF-Token: <meridian_csrf-cookie-value>  # state-changing requests
 ```
 
 Authentication should be required for:
@@ -1280,9 +1286,13 @@ This allows developers and evaluators to test endpoints without manually constru
 | Method | Endpoint                           | Purpose               |
 | ------ | ---------------------------------- | --------------------- |
 | POST   | `/auth/login`                      | Authenticate user     |
+| GET    | `/auth/session`                    | Get current session   |
+| POST   | `/auth/logout`                     | Revoke current session|
+| POST   | `/auth/change-password`            | Change own password  |
 | POST   | `/cheques/upload`                  | Upload cheque         |
 | GET    | `/cheques`                         | List cheques          |
 | GET    | `/cheques/{id}`                    | Get cheque            |
+| GET    | `/cheques/{id}/image/{variant}`    | Get cheque image      |
 | POST   | `/cheques/{id}/ocr`                | Run OCR               |
 | GET    | `/cheques/{id}/ocr`                | Get OCR result        |
 | POST   | `/cheques/{id}/validate`           | Run validation        |
@@ -1290,12 +1300,10 @@ This allows developers and evaluators to test endpoints without manually constru
 | POST   | `/cheques/{id}/fraud-analysis`     | Run fraud analysis    |
 | GET    | `/cheques/{id}/fraud-analysis`     | Get fraud result      |
 | POST   | `/cheques/{id}/signature-analysis` | Analyze signature     |
-| POST   | `/cheques/{id}/duplicate-check`    | Check duplicate       |
 | POST   | `/cheques/{id}/anomaly-analysis`   | Analyze anomaly       |
 | POST   | `/cheques/{id}/risk-score`         | Calculate risk        |
 | POST   | `/cheques/{id}/decision`           | Generate decision     |
 | GET    | `/cheques/{id}/decision`           | Get decision          |
-| POST   | `/cheques/{id}/process`            | Run complete pipeline |
 | GET    | `/reviews`                         | Get review queue      |
 | POST   | `/reviews/{id}/assign`             | Assign reviewer       |
 | POST   | `/reviews/{id}/complete`           | Complete review       |
@@ -1304,6 +1312,14 @@ This allows developers and evaluators to test endpoints without manually constru
 | GET    | `/dashboard/processing-statistics` | Processing statistics |
 | GET    | `/cheques/{id}/audit`              | Get audit history     |
 | GET    | `/users/me`                        | Current user          |
+| GET    | `/admin/users`                     | List employees        |
+| POST   | `/admin/users`                     | Create employee       |
+| PATCH  | `/admin/users/{user_id}`            | Update employee       |
+| POST   | `/admin/users/{user_id}/activate`   | Activate employee    |
+| POST   | `/admin/users/{user_id}/deactivate` | Deactivate employee  |
+| POST   | `/admin/users/{user_id}/reset-password` | Reset employee password |
+| GET    | `/admin/roles`                     | List roles            |
+| PUT    | `/admin/roles/{role_name}/permissions` | Update role permissions |
 | GET    | `/health`                          | Health check          |
 
 ---

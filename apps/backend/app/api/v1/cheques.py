@@ -66,7 +66,7 @@ _ERROR_STATUS_CODES = {
 
 
 @router.post("/upload", status_code=201, response_model=ChequeUploadResponse)
-async def upload_cheque(file: UploadFile = File(...)):
+async def upload_cheque(file: UploadFile = File(...), _principal=Depends(require_permission(Permission.CHEQUE_UPLOAD))):
     content = await file.read()
 
     try:
@@ -147,7 +147,7 @@ async def list_cheques(
 
 
 @router.get("/{cheque_id}", response_model=ChequeDetailResponse)
-async def get_cheque(cheque_id: str):
+async def get_cheque(cheque_id: str, _principal=Depends(require_permission(Permission.CHEQUE_VIEW))):
     record = input_service.get_cheque_record(cheque_id)
     if record is None:
         return _error_response(404, "CHEQUE_NOT_FOUND", "The requested cheque does not exist.")
@@ -155,21 +155,15 @@ async def get_cheque(cheque_id: str):
 
 
 @router.get("/{cheque_id}/image/{variant}")
-async def get_cheque_image(cheque_id: str, variant: str):
+async def get_cheque_image(cheque_id: str, variant: str, _principal=Depends(require_permission(Permission.CHEQUE_VIEW))):
     """Serves the original or processed cheque image (docs/13 S23 storage
     layout). Not part of docs/26's canonical endpoint table -- added here
     because Milestone 9 explicitly requires showing the original/processed
     image, and no earlier milestone exposed one over the API (images only
     ever lived on local disk). See the Milestone 9 report.
 
-    Deliberately NOT gated behind require_permission: this project's only
-    auth mechanism is the X-User-Role/X-User-Id dev-mode header pair
-    (app/core/authorization.py), which an HTML <img> tag cannot attach --
-    gating this endpoint would make it unusable from the browser without
-    a real bearer-token/signed-URL scheme, which is out of scope for this
-    MVP (see docs/29's own JWT-based target design). This mirrors the
-    same unauthenticated state every other cheque-processing endpoint in
-    this file is already in."""
+    Browser image requests include the same-site session cookie; the
+    endpoint requires the caller's server-resolved cheque.view permission."""
     if variant not in ("original", "processed"):
         return _error_response(404, "NOT_FOUND", "Unknown image variant.")
 
@@ -219,7 +213,7 @@ def _build_ocr_result_response(cheque_id: str, ocr: dict, extraction: dict) -> O
 
 
 @router.post("/{cheque_id}/ocr", response_model=OCRStartResponse)
-async def run_ocr(cheque_id: str):
+async def run_ocr(cheque_id: str, _principal=Depends(require_permission(Permission.CHEQUE_PROCESS))):
     try:
         result = ocr_pipeline.run_ocr_and_extraction(cheque_id)
     except KeyError:
@@ -236,7 +230,7 @@ async def run_ocr(cheque_id: str):
 
 
 @router.get("/{cheque_id}/ocr", response_model=OCRResultResponse)
-async def get_ocr_result(cheque_id: str):
+async def get_ocr_result(cheque_id: str, _principal=Depends(require_permission(Permission.CHEQUE_VIEW))):
     result = ocr_pipeline.get_ocr_and_extraction(cheque_id)
     if result is None:
         return _error_response(404, "CHEQUE_NOT_FOUND", "The requested cheque does not exist.")
@@ -247,7 +241,7 @@ async def get_ocr_result(cheque_id: str):
 
 
 @router.post("/{cheque_id}/validate", response_model=ValidationResultResponse)
-async def run_validation(cheque_id: str):
+async def run_validation(cheque_id: str, _principal=Depends(require_permission(Permission.CHEQUE_PROCESS))):
     try:
         summary = validation_service.validate_cheque(cheque_id)
     except KeyError:
@@ -259,7 +253,7 @@ async def run_validation(cheque_id: str):
 
 
 @router.get("/{cheque_id}/validation", response_model=ValidationResultResponse)
-async def get_validation_result(cheque_id: str):
+async def get_validation_result(cheque_id: str, _principal=Depends(require_permission(Permission.CHEQUE_VIEW))):
     record = input_service.get_cheque_record(cheque_id)
     if record is None:
         return _error_response(404, "CHEQUE_NOT_FOUND", "The requested cheque does not exist.")
@@ -279,7 +273,7 @@ def _build_fraud_analysis_response(payload: dict) -> FraudAnalysisResponse:
 
 
 @router.post("/{cheque_id}/fraud-analysis", response_model=FraudAnalysisResponse)
-async def run_fraud_analysis(cheque_id: str):
+async def run_fraud_analysis(cheque_id: str, _principal=Depends(require_permission(Permission.CHEQUE_PROCESS))):
     try:
         result = fraud_service.analyze_fraud(cheque_id)
     except KeyError:
@@ -292,7 +286,7 @@ async def run_fraud_analysis(cheque_id: str):
 
 
 @router.get("/{cheque_id}/fraud-analysis", response_model=FraudAnalysisResponse)
-async def get_fraud_analysis(cheque_id: str):
+async def get_fraud_analysis(cheque_id: str, _principal=Depends(require_permission(Permission.CHEQUE_VIEW))):
     record = input_service.get_cheque_record(cheque_id)
     if record is None:
         return _error_response(404, "CHEQUE_NOT_FOUND", "The requested cheque does not exist.")
@@ -305,7 +299,7 @@ async def get_fraud_analysis(cheque_id: str):
 
 
 @router.post("/{cheque_id}/signature-analysis", response_model=SignatureAnalysisResponse)
-async def run_signature_analysis(cheque_id: str):
+async def run_signature_analysis(cheque_id: str, _principal=Depends(require_permission(Permission.CHEQUE_PROCESS))):
     try:
         result = signature_service.analyze_signature(cheque_id)
     except KeyError:
@@ -317,7 +311,7 @@ async def run_signature_analysis(cheque_id: str):
 
 
 @router.post("/{cheque_id}/anomaly-analysis", response_model=AnomalyAnalysisResponse)
-async def run_anomaly_analysis(cheque_id: str):
+async def run_anomaly_analysis(cheque_id: str, _principal=Depends(require_permission(Permission.CHEQUE_PROCESS))):
     try:
         result = anomaly_service.analyze_anomaly(cheque_id)
     except KeyError:
@@ -329,7 +323,7 @@ async def run_anomaly_analysis(cheque_id: str):
 
 
 @router.post("/{cheque_id}/risk-score", response_model=RiskScoreResponse)
-async def run_risk_score(cheque_id: str):
+async def run_risk_score(cheque_id: str, _principal=Depends(require_permission(Permission.CHEQUE_PROCESS))):
     try:
         result = risk_service.calculate_risk(cheque_id)
     except KeyError:
@@ -341,7 +335,7 @@ async def run_risk_score(cheque_id: str):
 
 
 @router.get("/{cheque_id}/audit", response_model=AuditHistoryResponse)
-async def get_cheque_audit_history(cheque_id: str):
+async def get_cheque_audit_history(cheque_id: str, _principal=Depends(require_permission(Permission.AUDIT_VIEW))):
     record = input_service.get_cheque_record(cheque_id)
     if record is None:
         return _error_response(404, "CHEQUE_NOT_FOUND", "The requested cheque does not exist.")
@@ -351,7 +345,7 @@ async def get_cheque_audit_history(cheque_id: str):
 
 
 @router.post("/{cheque_id}/decision", response_model=DecisionResponse)
-async def run_decision(cheque_id: str):
+async def run_decision(cheque_id: str, _principal=Depends(require_permission(Permission.CHEQUE_PROCESS))):
     try:
         result = decision_service.make_decision(cheque_id)
     except KeyError:
@@ -363,7 +357,7 @@ async def run_decision(cheque_id: str):
 
 
 @router.get("/{cheque_id}/decision", response_model=DecisionResponse)
-async def get_decision(cheque_id: str):
+async def get_decision(cheque_id: str, _principal=Depends(require_permission(Permission.CHEQUE_VIEW))):
     record = input_service.get_cheque_record(cheque_id)
     if record is None:
         return _error_response(404, "CHEQUE_NOT_FOUND", "The requested cheque does not exist.")

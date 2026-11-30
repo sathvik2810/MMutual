@@ -393,7 +393,7 @@ No real customer banking information is required for the prototype.
 
 ## A-003 — OCR Availability
 
-An OCR engine such as Tesseract, Google Vision, or Azure AI Vision will be available during development.
+PaddleOCR is the primary local OCR engine; the backend also uses Tesseract as a local fallback.
 
 If a cloud OCR service is used, the required credentials and API access will be configured securely.
 

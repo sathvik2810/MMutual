@@ -13,10 +13,10 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Depends, Header
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse
 
-from app.core.authorization import Permission, require_permission
+from app.core.authorization import Permission, Principal, require_permission
 from app.schemas.review import AssignReviewRequest, CompleteReviewRequest, ReviewCaseResponse, ReviewQueueResponse
 from app.services.review import review_service
 from app.services.review.exceptions import (
@@ -39,7 +39,7 @@ def _error_response(status_code: int, code: str, message: str) -> JSONResponse:
 @router.get("", response_model=ReviewQueueResponse)
 async def get_review_queue(
     status: str | None = None, priority: str | None = None,
-    _role=Depends(require_permission(Permission.REVIEW_VIEW)),
+    _principal=Depends(require_permission(Permission.CHEQUE_REVIEW)),
 ):
     cases = review_service.get_queue(status=status, priority=priority)
     return ReviewQueueResponse(total=len(cases), cases=[ReviewCaseResponse(**c) for c in cases])
@@ -48,10 +48,10 @@ async def get_review_queue(
 @router.post("/{review_case_id}/assign", response_model=ReviewCaseResponse)
 async def assign_review_case(
     review_case_id: str, body: AssignReviewRequest,
-    _role=Depends(require_permission(Permission.REVIEW_UPDATE)),
+    principal: Principal = Depends(require_permission(Permission.CHEQUE_REVIEW)),
 ):
     try:
-        case = review_service.assign_case(review_case_id, reviewer_id=body.reviewer_id)
+        case = review_service.assign_case(review_case_id, reviewer_id=str(principal.user_id))
     except ReviewCaseNotFoundError:
         return _error_response(404, "REVIEW_CASE_NOT_FOUND", "The requested review case does not exist.")
     except ReviewCaseAlreadyClosedError:
@@ -62,10 +62,12 @@ async def assign_review_case(
 @router.post("/{review_case_id}/complete", response_model=ReviewCaseResponse)
 async def complete_review_case(
     review_case_id: str, body: CompleteReviewRequest,
-    role=Depends(require_permission(Permission.REVIEW_UPDATE)),
-    x_user_id: str | None = Header(default=None, alias="X-User-Id"),
+    principal: Principal = Depends(require_permission(Permission.CHEQUE_REVIEW)),
 ):
-    reviewer_id = x_user_id or role.value
+    needed = Permission.CHEQUE_APPROVE if body.decision.upper() == "APPROVE" else Permission.CHEQUE_REJECT
+    if not principal.has_permission(needed):
+        raise HTTPException(status_code=403, detail="You do not have permission to record this review decision.")
+    reviewer_id = str(principal.user_id)
     try:
         case = review_service.complete_review(
             review_case_id, decision=body.decision, comment=body.comment, reviewer_id=reviewer_id,

@@ -162,7 +162,7 @@ The proposed technology stack includes:
 | ---------------- | ------------------------------------------- |
 | Frontend         | Web-based interface                         |
 | Backend          | Python                                      |
-| OCR              | Tesseract / suitable OCR service            |
+| OCR              | PaddleOCR (primary), Tesseract fallback            |
 | Image Processing | OpenCV                                      |
 | AI/ML            | Python, TensorFlow/scikit-learn as required |
 | Database         | PostgreSQL                                  |

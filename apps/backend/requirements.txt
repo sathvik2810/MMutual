@@ -13,6 +13,7 @@ psycopg[binary]==3.3.4
 python-dotenv==1.2.3
 PyYAML>=6.0.2  # relaxed from ==6.0.3: paddleocr 3.7.0 -> paddlex transitively pins PyYAML==6.0.2
 python-multipart==0.0.32
+argon2-cffi==25.1.0
 pytest==9.1.1
 pytest-cov==7.1.0
 httpx==0.28.1

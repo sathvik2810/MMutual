@@ -1,26 +1,29 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError, NetworkError, request, setRequestUserContext } from "./client.js";
+import { ApiError, NetworkError, request } from "./client.js";
 
 describe("request()", () => {
-  beforeEach(() => {
-    setRequestUserContext({ role: null, userId: null });
-  });
-
   afterEach(() => {
     vi.unstubAllGlobals();
-    setRequestUserContext({ role: null, userId: null });
   });
 
-  it("attaches the dev-mode role/user headers once set", async () => {
-    setRequestUserContext({ role: "REVIEWER", userId: "USR-002" });
+  it("uses cookie credentials without trusting role or user ID headers", async () => {
     const fetchMock = vi.fn(() => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ ok: true }) }));
     vi.stubGlobal("fetch", fetchMock);
 
     await request("/reviews");
 
     const [, init] = fetchMock.mock.calls[0];
-    expect(init.headers["X-User-Role"]).toBe("REVIEWER");
-    expect(init.headers["X-User-Id"]).toBe("USR-002");
+    expect(init.credentials).toBe("include");
+    expect(init.headers["X-User-Role"]).toBeUndefined();
+    expect(init.headers["X-User-Id"]).toBeUndefined();
+  });
+
+  it("sends the readable CSRF cookie on state-changing requests", async () => {
+    document.cookie = "meridian_csrf=csrf-token";
+    const fetchMock = vi.fn(() => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ ok: true }) }));
+    vi.stubGlobal("fetch", fetchMock);
+    await request("/reviews", { method: "POST", body: {} });
+    expect(fetchMock.mock.calls[0][1].headers["X-CSRF-Token"]).toBe("csrf-token");
   });
 
   it("parses the documented {error:{code,message,request_id}} envelope into an ApiError", async () => {
@@ -44,6 +47,12 @@ describe("request()", () => {
   it("raises a NetworkError (not a silent success) when fetch itself fails", async () => {
     vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new TypeError("Failed to fetch"))));
     await expect(request("/health")).rejects.toBeInstanceOf(NetworkError);
+  });
+
+  it("does not report a cancelled request as a backend outage", async () => {
+    const cancelled = new DOMException("Request was cancelled", "AbortError");
+    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(cancelled)));
+    await expect(request("/health")).rejects.toBe(cancelled);
   });
 
   it("drops empty query parameters instead of sending them as literal empty strings", async () => {

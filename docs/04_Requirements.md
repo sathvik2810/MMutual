@@ -138,7 +138,7 @@ The system shall use an OCR engine to extract textual information from cheque im
 
 Possible OCR technologies include:
 
-* Tesseract
+* PaddleOCR (primary) and Tesseract fallback
 * Google Vision
 * Azure AI Vision
 
@@ -769,7 +769,7 @@ The proposed system may use the following technologies:
 | ------------------ | ------------------------------------------- |
 | Frontend           | React + Vite                                |
 | Backend            | Python + FastAPI                            |
-| OCR                | Tesseract / Google Vision / Azure AI Vision |
+| OCR                | PaddleOCR (primary) / Tesseract fallback |
 | Image Processing   | OpenCV                                      |
 | AI/ML              | Python, TensorFlow / scikit-learn           |
 | Database           | PostgreSQL                                  |

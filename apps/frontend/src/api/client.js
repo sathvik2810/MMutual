@@ -1,5 +1,5 @@
 // Central HTTP layer. Every API call in the app goes through `request()`
-// so headers (dev-mode role context), error-envelope parsing, and
+// so cookie sessions, CSRF protection, error-envelope parsing, and
 // network-failure handling are implemented exactly once.
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
@@ -21,20 +21,18 @@ export class NetworkError extends Error {
   }
 }
 
-let currentUser = { role: null, userId: null };
-
-/** Sets the dev-mode role context (see src/context/UserContext.jsx) that
- * every subsequent request sends via X-User-Role / X-User-Id -- the
- * documented development user-context mechanism this milestone's
- * instructions call for in place of full JWT login. */
-export function setRequestUserContext({ role, userId }) {
-  currentUser = { role: role ?? null, userId: userId ?? null };
+function csrfToken() {
+  if (typeof document === "undefined") return "";
+  const match = document.cookie.match(/(?:^|; )meridian_csrf=([^;]*)/);
+  return match ? decodeURIComponent(match[1]) : "";
 }
 
-function buildHeaders(extra = {}) {
+function buildHeaders(extra = {}, method = "GET") {
   const headers = { ...extra };
-  if (currentUser.role) headers["X-User-Role"] = currentUser.role;
-  if (currentUser.userId) headers["X-User-Id"] = currentUser.userId;
+  if (!["GET", "HEAD", "OPTIONS"].includes(method.toUpperCase())) {
+    const csrf = csrfToken();
+    if (csrf) headers["X-CSRF-Token"] = csrf;
+  }
   return headers;
 }
 
@@ -82,7 +80,7 @@ export async function request(path, options = {}) {
     if (qs) url += `?${qs}`;
   }
 
-  const init = { method, headers: buildHeaders(headers) };
+  const init = { method, headers: buildHeaders(headers, method), credentials: "include" };
   if (formData) {
     init.body = formData; // let the browser set the multipart boundary
   } else if (body !== undefined) {
@@ -94,11 +92,16 @@ export async function request(path, options = {}) {
   try {
     response = await fetch(url, init);
   } catch (err) {
+    if (err?.name === "AbortError") throw err;
     throw new NetworkError(err?.message || "Unable to reach the backend service.");
   }
 
   if (!response.ok) {
-    throw await parseErrorEnvelope(response);
+    const error = await parseErrorEnvelope(response);
+    if (response.status === 401 && !path.startsWith("/auth/")) {
+      window.dispatchEvent(new Event("meridian:session-expired"));
+    }
+    throw error;
   }
 
   if (raw) return response;

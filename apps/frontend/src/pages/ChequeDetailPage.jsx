@@ -19,6 +19,8 @@ import { Card } from "../components/common/Card.jsx";
 import { ErrorState, LoadingState } from "../components/common/States.jsx";
 import { useApi } from "../hooks/useApi.js";
 import { useNotifications } from "../layouts/NotificationContext.jsx";
+import { useUser } from "../context/UserContext.jsx";
+import { PERMISSION } from "../utils/constants.js";
 import { formatCurrency, formatDateOnly, maskAccountNumber } from "../utils/format.js";
 
 const STAGE_RUNNERS = [
@@ -31,11 +33,13 @@ const STAGE_RUNNERS = [
   ["decision", "Decision", runDecision],
 ];
 
-const TABS = ["Overview", "Extraction", "Validation", "Fraud", "Signature", "Anomaly", "Risk", "Decision", "Audit"];
+const TABS = ["Overview", "Extraction", "Validation", "Fraud", "Signature", "Anomaly", "Risk", "Decision"];
 
 export default function ChequeDetailPage() {
   const { chequeId } = useParams();
   const { notify } = useNotifications();
+  const { hasPermission } = useUser();
+  const canViewAudit = hasPermission(PERMISSION.AUDIT_VIEW);
   const [tab, setTab] = useState("Overview");
   const [runningStage, setRunningStage] = useState(null);
   const [runError, setRunError] = useState(null);
@@ -43,10 +47,10 @@ export default function ChequeDetailPage() {
   const fetchAll = useCallback(async () => {
     const [record, audit] = await Promise.all([
       getCheque(chequeId),
-      getAuditHistory(chequeId).catch(() => ({ events: [] })),
+      canViewAudit ? getAuditHistory(chequeId).then((value) => value.events) : Promise.resolve([]),
     ]);
-    return { record, audit: audit.events };
-  }, [chequeId]);
+    return { record, audit };
+  }, [chequeId, canViewAudit]);
 
   const { data, error, loading, refetch } = useApi(fetchAll, [chequeId]);
 
@@ -162,7 +166,7 @@ export default function ChequeDetailPage() {
       <ChequeImages chequeId={chequeId} />
 
       <nav className="flex flex-wrap gap-1 border-b border-slate-200">
-        {TABS.map((t) => (
+        {[...TABS, ...(canViewAudit ? ["Audit"] : [])].map((t) => (
           <button
             key={t}
             type="button"

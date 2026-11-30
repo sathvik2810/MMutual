@@ -109,7 +109,7 @@ The original cheque image will be preserved separately, while preprocessing will
 
 ## 5. OCR-Based Data Extraction
 
-After preprocessing, the system will pass the image to an OCR engine such as **Tesseract, Google Vision, or Azure AI Vision**.
+After preprocessing, the system passes the image to PaddleOCR first. The local Tesseract fallback runs when PaddleOCR is unavailable or field evidence is insufficient.
 
 The OCR module will extract text and positional information from the cheque.
 
@@ -416,7 +416,7 @@ The proposed implementation will use:
 | ---------------- | --------------------------------------------- |
 | Frontend         | React + Vite                                  |
 | Backend          | Python + FastAPI                              |
-| OCR              | Tesseract / Google Vision / Azure AI Vision   |
+| OCR              | PaddleOCR (primary) / Tesseract fallback   |
 | Image Processing | OpenCV                                        |
 | AI/ML            | Python, scikit-learn / TensorFlow as required |
 | Database         | PostgreSQL                                    |
