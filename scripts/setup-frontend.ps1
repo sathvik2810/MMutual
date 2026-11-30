@@ -11,7 +11,8 @@ $frontendDir = Join-Path $repoRoot "apps\frontend"
 Push-Location $frontendDir
 try {
     Write-Host "Installing frontend dependencies..."
-    npm install
+    npm.cmd ci
+    if ($LASTEXITCODE -ne 0) { throw "npm ci failed for the frontend." }
 
     if (-not (Test-Path ".env") -and (Test-Path ".env.example")) {
         Copy-Item ".env.example" ".env"

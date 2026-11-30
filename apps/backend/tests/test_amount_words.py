@@ -36,6 +36,11 @@ def test_words_to_amount_ignores_rs_and_rupees_and_and_tokens():
     assert words_to_amount("Rs. One Hundred and Twenty Five Only") == pytest.approx(125.0)
 
 
+@pytest.mark.parametrize("ending", ["oly", "oniy"])
+def test_words_to_amount_accepts_ocr_misread_only_as_terminal_token(ending):
+    assert words_to_amount(f"Seventeen Lakh Rupees {ending}") == pytest.approx(1_700_000.0)
+
+
 @pytest.mark.parametrize("text", [None, "", "   "])
 def test_words_to_amount_returns_none_for_empty_input(text):
     assert words_to_amount(text) is None
@@ -44,6 +49,7 @@ def test_words_to_amount_returns_none_for_empty_input(text):
 def test_words_to_amount_returns_none_for_unrecognized_word():
     # "gibberish" is not a recognized number word -- must not guess.
     assert words_to_amount("Seventeen Thousand Gibberish Only") is None
+    assert words_to_amount("Seventeen oly Thousand") is None
 
 
 def test_words_to_amount_returns_none_for_pure_punctuation():

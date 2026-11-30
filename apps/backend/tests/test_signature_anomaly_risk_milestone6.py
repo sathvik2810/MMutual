@@ -21,6 +21,7 @@ from app.services.anomaly.exceptions import ChequeNotExtractedForAnomalyError
 from app.services.risk import risk_service
 from app.services.risk.exceptions import FraudAnalysisNotAvailableError
 from app.services.signature import signature_service
+from tests.current_cheque_samples import current_filled_cheque_image
 from app.services.signature.exceptions import ChequeNotExtractedForSignatureError
 
 client = TestClient(app)
@@ -123,6 +124,7 @@ def test_missing_signature_produces_distinct_indicator_from_mismatch():
     assert result.similarity_score is None
 
 
+@pytest.mark.skipif(not (DATA_DIR / "mock_banking_data" / "reference_signatures" / "signatures_index.csv").exists(), reason="Registered signature references were intentionally removed")
 def test_genuine_variation_is_not_automatically_classified_as_high_risk():
     """docs/18 S17 / Milestone 6 explicit requirement: natural signature
     variation must not automatically become a fraud classification."""
@@ -357,7 +359,7 @@ def test_risk_score_endpoint_404_unknown_cheque():
 def test_risk_score_endpoint_422_before_fraud_analysis():
     upload = client.post(
         "/api/v1/cheques/upload",
-        files={"file": ("c.png", (DATA_DIR / "sample_cheques" / "valid" / "CHK-2026-000001.png").read_bytes(), "image/png")},
+        files={"file": ("current-filled-cheque.png", current_filled_cheque_image(), "image/png")},
     )
     cheque_id = upload.json()["cheque_id"]
     client.post(f"/api/v1/cheques/{cheque_id}/ocr")
@@ -370,7 +372,7 @@ def test_risk_score_endpoint_422_before_fraud_analysis():
 def test_cheque_detail_shows_risk_scored_status():
     upload = client.post(
         "/api/v1/cheques/upload",
-        files={"file": ("c.png", (DATA_DIR / "sample_cheques" / "valid" / "CHK-2026-000002.png").read_bytes(), "image/png")},
+        files={"file": ("current-filled-cheque.png", current_filled_cheque_image(), "image/png")},
     )
     cheque_id = upload.json()["cheque_id"]
     client.post(f"/api/v1/cheques/{cheque_id}/ocr")

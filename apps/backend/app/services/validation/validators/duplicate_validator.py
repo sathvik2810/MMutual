@@ -40,12 +40,15 @@ def check_duplicate(
             "Duplicate check requires account number, cheque number, amount, and date.",
         )
 
+    banking_error = None
     try:
         historical_match = banking_repo.find_duplicate(account_number, cheque_number, amount, date_value)
     except BankingDataUnavailableError as exc:
-        return CheckResult(
-            "DUPLICATE_CHECK", "NOT_CHECKED", severity, f"Banking data unavailable: {exc}",
-        )
+        # Continue with live-session evidence even when the static banking
+        # history cannot be read. A data-source outage must not hide a
+        # duplicate already observed in this running service.
+        historical_match = None
+        banking_error = exc
 
     if historical_match is not None:
         return CheckResult(
@@ -69,5 +72,11 @@ def check_duplicate(
                 f"Matches another cheque processed in this session: {candidate['cheque_id']}.",
                 details={"matched_cheque_id": candidate["cheque_id"]},
             )
+
+    if banking_error is not None:
+        return CheckResult(
+            "DUPLICATE_CHECK", "NOT_CHECKED", severity,
+            f"Banking history unavailable; live-session duplicate check found no match: {banking_error}",
+        )
 
     return CheckResult("DUPLICATE_CHECK", "PASS", "INFO", "No matching prior record found.")

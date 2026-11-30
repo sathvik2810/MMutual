@@ -100,6 +100,16 @@ def _validation_factor(validation: dict | None) -> RiskFactor:
     return RiskFactor("VALIDATION", contribution, weight, f"Validation overall status: {status}.", {"overall_validation_status": status})
 
 
+def _unavailable_fraud_inputs(fraud_analysis: dict, signature_analysis: dict | None) -> list[str]:
+    unavailable = []
+    for source in fraud_analysis.get("unavailable_inputs", []):
+        if source == "SIGNATURE_ANALYSIS" and signature_analysis is not None:
+            continue
+        if source not in unavailable:
+            unavailable.append(source)
+    return unavailable
+
+
 def _ocr_factor(ocr: dict | None) -> RiskFactor:
     weight = settings.risk_factor_weights["ocr"]
     if ocr is None:
@@ -145,6 +155,14 @@ def calculate_risk(cheque_id: str) -> RiskAssessmentResult:
         unavailable_inputs.append("VALIDATION")
     if ocr is None:
         unavailable_inputs.append("OCR")
+    # Fraud analysis runs before signature analysis in the normal API
+    # workflow, so its SIGNATURE_ANALYSIS entry can be stale once the
+    # dedicated signature result exists. Carry every other unavailable
+    # fraud signal into the final risk result; the decision engine uses
+    # this list to prevent an incomplete fraud analysis from looking safe.
+    for unavailable in _unavailable_fraud_inputs(fraud_analysis, signature_analysis):
+        if unavailable not in unavailable_inputs:
+            unavailable_inputs.append(unavailable)
 
     factors = [
         _tampering_factor(fraud_analysis),

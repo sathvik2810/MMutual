@@ -50,7 +50,8 @@ def _error_response(status_code: int, code: str, message: str) -> JSONResponse:
     """docs/26_API_Specification.md S36 error envelope."""
     return JSONResponse(
         status_code=status_code,
-        content={"error": {"code": code, "message": message, "request_id": f"REQ-{uuid.uuid4().hex[:12]}"}},
+        content={"error": {"code": code, "message": message,
+                           "request_id": f"REQ-{uuid.uuid4().hex[:12]}"}},
     )
 
 
@@ -74,7 +75,8 @@ async def upload_cheque(file: UploadFile = File(...)):
         status_code = _ERROR_STATUS_CODES.get(exc.code, 400)
         return JSONResponse(
             status_code=status_code,
-            content={"success": False, "message": exc.message, "status": "REJECTED"},
+            content={"success": False,
+                     "message": exc.message, "status": "REJECTED"},
         )
 
     return ChequeUploadResponse(
@@ -118,12 +120,13 @@ async def list_cheques(
     if status:
         records = [r for r in records if r.get("processing_status") == status]
     if risk_level:
-        records = [r for r in records if ((r.get("risk_assessment") or {}).get("risk_level")) == risk_level]
+        records = [r for r in records if (
+            (r.get("risk_assessment") or {}).get("risk_level")) == risk_level]
 
     records.sort(key=lambda r: r.get("upload_timestamp", ""), reverse=True)
     total = len(records)
     start = max(0, (page - 1) * limit)
-    page_records = records[start : start + limit]
+    page_records = records[start: start + limit]
 
     summaries = []
     for record in page_records:
@@ -209,6 +212,7 @@ def _build_ocr_result_response(cheque_id: str, ocr: dict, extraction: dict) -> O
         image_height=ocr.get("image_height", 0),
         extraction_warnings=extraction.get("warnings", []),
         validation_results=extraction.get("validation_results", {}),
+        candidate_evidence=extraction.get("candidate_evidence", {}),
         status=outer_status,
         error_message=ocr.get("error_message"),
     )

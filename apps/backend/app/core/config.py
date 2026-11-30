@@ -179,6 +179,7 @@ class Settings(BaseSettings):
     # a documented, reasonable default severity (see Milestone 4 report).
     validation_severities: dict[str, str] = {
         "REQUIRED_FIELDS": "HIGH",
+        "EXTRACTION_CONFIDENCE": "HIGH",
         "ACCOUNT_EXISTS": "HIGH",
         "ACCOUNT_STATUS": "HIGH",
         "CHEQUE_SERIES": "MEDIUM",
@@ -187,6 +188,7 @@ class Settings(BaseSettings):
         "DATE_WINDOW": "MEDIUM",
         "PAYEE_MATCH": "HIGH",
         "ROUTING_TRANSIT": "MEDIUM",
+        "MICR": "MEDIUM",
         "AMOUNT": "HIGH",
         "AMOUNT_CONSISTENCY": "HIGH",
         "DUPLICATE_CHECK": "HIGH",

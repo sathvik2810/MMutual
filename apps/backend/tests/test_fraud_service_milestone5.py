@@ -31,6 +31,7 @@ from app.repositories.cheque_repository import get_cheque_repository
 from app.services.fraud import fraud_service
 from app.services.fraud.detectors import duplicate_detector, image_tampering_detector
 from app.services.fraud.exceptions import ChequeNotValidatedError
+from tests.current_cheque_samples import current_filled_cheque_image
 
 client = TestClient(app)
 
@@ -153,6 +154,7 @@ def test_multiple_anomalies_category_triggers_rule005_manual_review():
     assert result["recommendation"] == "MANUAL_REVIEW"
 
 
+@pytest.mark.skipif(not (REAL_BANKING_DATA_DIR / "accounts.csv").exists(), reason="Transaction-history fixtures were intentionally removed")
 def test_normal_high_value_cheque_is_not_automatically_flagged():
     """Explicit requirement: a large amount that is consistent with the
     account's own historical pattern must not be treated as fraud."""
@@ -190,6 +192,7 @@ def test_normal_high_value_cheque_is_not_automatically_flagged():
     assert result.risk_level in ("LOW", "MEDIUM")
 
 
+@pytest.mark.skipif(not (REAL_BANKING_DATA_DIR / "accounts.csv").exists(), reason="Transaction-history fixtures were intentionally removed")
 def test_unusual_amount_and_suspicious_cheque_number_via_crafted_history(monkeypatch):
     """Frequency/sequence anomalies are unit-tested directly against
     crafted repositories in test_fraud_detectors_unit.py (the real
@@ -240,11 +243,13 @@ def test_unusual_amount_and_suspicious_cheque_number_via_crafted_history(monkeyp
 # Duplicate-detection matrix (Milestone 5 instructions S13)
 # ----------------------------------------------------------------------
 
-_DUPLICATE_SOURCE_IMAGE = DATA_DIR / "sample_cheques" / "duplicate" / "CHK-2026-000009.png"
-_UNIQUE_IMAGE = DATA_DIR / "sample_cheques" / "valid" / "CHK-2026-000002.png"
+_LEGACY_DUPLICATE_IMAGES = sorted((DATA_DIR / "sample_cheques" / "duplicate").glob("*.png"))
+_LEGACY_UNIQUE_IMAGES = sorted((DATA_DIR / "sample_cheques" / "valid").glob("*.png"))
+_DUPLICATE_SOURCE_IMAGE = _LEGACY_DUPLICATE_IMAGES[0] if _LEGACY_DUPLICATE_IMAGES else None
+_UNIQUE_IMAGE = _LEGACY_UNIQUE_IMAGES[0] if _LEGACY_UNIQUE_IMAGES else None
 
 
-@pytest.mark.skipif(not _DUPLICATE_SOURCE_IMAGE.exists(), reason="Milestone 1 duplicate fixture not found")
+@pytest.mark.skipif(_DUPLICATE_SOURCE_IMAGE is None, reason="Legacy duplicate samples were intentionally removed")
 def test_exact_duplicate_and_renamed_identical_image_both_confirmed():
     content = _DUPLICATE_SOURCE_IMAGE.read_bytes()
     for filename in ("CHK-2026-000009.png", "totally_different_name.png"):
@@ -254,7 +259,7 @@ def test_exact_duplicate_and_renamed_identical_image_both_confirmed():
         assert result["duplicate_analysis"]["image_match"] is True, filename
 
 
-@pytest.mark.skipif(not _DUPLICATE_SOURCE_IMAGE.exists(), reason="Milestone 1 duplicate fixture not found")
+@pytest.mark.skipif(_DUPLICATE_SOURCE_IMAGE is None, reason="Legacy duplicate samples were intentionally removed")
 def test_cropped_near_duplicate_is_at_least_potential():
     img = Image.open(_DUPLICATE_SOURCE_IMAGE)
     w, h = img.size
@@ -267,7 +272,7 @@ def test_cropped_near_duplicate_is_at_least_potential():
     assert result["duplicate_analysis"]["duplicate_status"] in ("POTENTIAL_DUPLICATE", "CONFIRMED_DUPLICATE")
 
 
-@pytest.mark.skipif(not _DUPLICATE_SOURCE_IMAGE.exists(), reason="Milestone 1 duplicate fixture not found")
+@pytest.mark.skipif(_DUPLICATE_SOURCE_IMAGE is None, reason="Legacy duplicate samples were intentionally removed")
 def test_rotated_near_duplicate_is_at_least_potential():
     img = Image.open(_DUPLICATE_SOURCE_IMAGE)
     rotated = img.rotate(2, fillcolor="white", expand=False)
@@ -279,7 +284,7 @@ def test_rotated_near_duplicate_is_at_least_potential():
     assert result["duplicate_analysis"]["duplicate_status"] in ("POTENTIAL_DUPLICATE", "CONFIRMED_DUPLICATE")
 
 
-@pytest.mark.skipif(not _DUPLICATE_SOURCE_IMAGE.exists(), reason="Milestone 1 duplicate fixture not found")
+@pytest.mark.skipif(_DUPLICATE_SOURCE_IMAGE is None, reason="Legacy duplicate samples were intentionally removed")
 def test_compressed_near_duplicate_is_at_least_potential():
     img = Image.open(_DUPLICATE_SOURCE_IMAGE).convert("RGB")
     buf = io.BytesIO()
@@ -376,7 +381,7 @@ def test_fraud_analysis_endpoint_404_for_unknown_cheque():
 def test_fraud_analysis_endpoint_422_when_not_validated():
     upload = client.post(
         "/api/v1/cheques/upload",
-        files={"file": ("c.png", (DATA_DIR / "sample_cheques" / "valid" / "CHK-2026-000001.png").read_bytes(), "image/png")},
+        files={"file": ("current-filled-cheque.png", current_filled_cheque_image(), "image/png")},
     )
     cheque_id = upload.json()["cheque_id"]
     client.post(f"/api/v1/cheques/{cheque_id}/ocr")
@@ -388,7 +393,7 @@ def test_fraud_analysis_endpoint_422_when_not_validated():
 def test_get_fraud_analysis_404_before_post():
     upload = client.post(
         "/api/v1/cheques/upload",
-        files={"file": ("c.png", (DATA_DIR / "sample_cheques" / "valid" / "CHK-2026-000001.png").read_bytes(), "image/png")},
+        files={"file": ("current-filled-cheque.png", current_filled_cheque_image(), "image/png")},
     )
     cheque_id = upload.json()["cheque_id"]
     client.post(f"/api/v1/cheques/{cheque_id}/ocr")
@@ -401,7 +406,7 @@ def test_get_fraud_analysis_404_before_post():
 def test_post_then_get_fraud_analysis_consistent():
     upload = client.post(
         "/api/v1/cheques/upload",
-        files={"file": ("c.png", (DATA_DIR / "sample_cheques" / "valid" / "CHK-2026-000002.png").read_bytes(), "image/png")},
+        files={"file": ("current-filled-cheque.png", current_filled_cheque_image(), "image/png")},
     )
     cheque_id = upload.json()["cheque_id"]
     client.post(f"/api/v1/cheques/{cheque_id}/ocr")
@@ -415,7 +420,7 @@ def test_post_then_get_fraud_analysis_consistent():
 def test_cheque_detail_shows_fraud_analyzed_status():
     upload = client.post(
         "/api/v1/cheques/upload",
-        files={"file": ("c.png", (DATA_DIR / "sample_cheques" / "valid" / "CHK-2026-000002.png").read_bytes(), "image/png")},
+        files={"file": ("current-filled-cheque.png", current_filled_cheque_image(), "image/png")},
     )
     cheque_id = upload.json()["cheque_id"]
     client.post(f"/api/v1/cheques/{cheque_id}/ocr")
@@ -509,6 +514,7 @@ def test_investigation_3_duplicate_detection_never_reads_ground_truth_labels():
     assert "fraud_label" not in inspect.signature(duplicate_detector.detect).parameters
 
 
+@pytest.mark.skipif(not _SAMPLES, reason="Fraud-labelled legacy test samples were intentionally removed")
 def test_investigation_4_image_tampering_score_derived_from_real_pixels_not_category():
     """Confirms image_tampering_score varies per actual image content
     across different real cheques (not a constant/label-driven value),
@@ -534,7 +540,7 @@ def test_investigation_4_image_tampering_score_derived_from_real_pixels_not_cate
     assert len(set(scores)) > 1
 
 
-@pytest.mark.skipif(not _DUPLICATE_SOURCE_IMAGE.exists(), reason="Milestone 1 duplicate fixture not found")
+@pytest.mark.skipif(_DUPLICATE_SOURCE_IMAGE is None, reason="Legacy duplicate samples were intentionally removed")
 def test_investigation_5_similar_but_unrelated_cheques_false_positive_protection():
     """Broader false-positive sweep: several genuinely distinct real
     cheques (different accounts/cheques/payees/amounts, same template)

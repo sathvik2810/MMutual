@@ -10,7 +10,8 @@ $frontendDir = Join-Path $repoRoot "apps\frontend"
 
 Push-Location $frontendDir
 try {
-    npm run test
+    npm.cmd test
+    if ($LASTEXITCODE -ne 0) { throw "Frontend test suite failed with exit code $LASTEXITCODE." }
 }
 finally {
     Pop-Location

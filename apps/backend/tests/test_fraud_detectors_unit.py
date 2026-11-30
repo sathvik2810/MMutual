@@ -328,6 +328,21 @@ def test_level2_exact_image_hash_match_confirms_duplicate():
     assert result.matched_cheque_id == "CHK-OLD"
 
 
+def test_live_exact_image_match_works_without_banking_history():
+    live = ImageHashRecord(cheque_id="LIVE-1", account_number="A", cheque_number="1",
+                           image_hash="same-bytes", perceptual_hash="")
+    result = duplicate_detector.detect(
+        account_number="A", cheque_number="2", amount=10, date_value="2026-01-01",
+        validation_duplicate_check=None, current_perceptual_hash=None,
+        current_file_hash="same-bytes", banking_repo=_FakeBankingRepo(unavailable=True),
+        live_image_hash_index=[live],
+    )
+    assert result.image_match is True
+    assert result.duplicate_status == "CONFIRMED_DUPLICATE"
+    assert result.matched_cheque_id == "LIVE-1"
+    assert result.analysis_status == "INSUFFICIENT_DATA"
+
+
 def test_level3_near_duplicate_without_corroboration_is_only_potential():
     # High similarity (distance 1/64) but DIFFERENT account+cheque number
     # -- must not auto-confirm (this is the exact false positive this
@@ -387,6 +402,19 @@ def test_rule_d4_flags_inconsistency_without_declaring_duplicate():
     assert result.d4_inconsistency is True
     assert result.d4_matched_cheque_id == "CHK-OLD"
     assert result.duplicate_status == "NEW"  # D4 is a separate signal, not an auto-duplicate
+
+
+def test_rule_d4_does_not_treat_missing_values_as_differences():
+    from app.repositories.banking_repository import DuplicateMatch
+
+    same_key = [DuplicateMatch(cheque_id="CHK-OLD", account_number="ACC1", cheque_number="000999",
+                                payee_name="X", amount=250.0, cheque_date="2026-08-01")]
+    result = duplicate_detector.detect(
+        account_number="ACC1", cheque_number="000999", amount=None, date_value=None,
+        validation_duplicate_check={"status": "PASS"}, current_perceptual_hash=None,
+        current_file_hash="some-hash", banking_repo=_FakeBankingRepo(same_key_records=same_key),
+    )
+    assert result.d4_inconsistency is False
 
 
 def test_duplicate_detector_fails_safe_when_banking_data_unavailable():

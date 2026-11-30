@@ -1,20 +1,18 @@
 <#
 .SYNOPSIS
-    Regenerates the synthetic data foundation and runs its validation tests.
+    Evaluates every page in the current filled-cheque PDF through the API workflow.
 #>
 
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$backendPython = Join-Path $repoRoot "apps\backend\.venv\Scripts\python.exe"
+$backendDir = Join-Path $repoRoot "apps\backend"
+$backendPython = Join-Path $backendDir ".venv311\Scripts\python.exe"
 
-Push-Location $repoRoot
+Push-Location $backendDir
 try {
-    Write-Host "Generating synthetic data..."
-    & $backendPython "scripts\generate_synthetic_data.py"
-
-    Write-Host "Running data validation tests..."
-    & $backendPython -m pytest "tests\unit" -v
+    & $backendPython "scripts\evaluate_filled_cheques.py" --phase after
+    if ($LASTEXITCODE -ne 0) { throw "Filled-cheque evaluation failed with exit code $LASTEXITCODE." }
 }
 finally {
     Pop-Location

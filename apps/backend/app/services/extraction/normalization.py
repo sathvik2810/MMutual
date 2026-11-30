@@ -14,7 +14,8 @@ import re
 from datetime import datetime
 
 _DIGITS_RE = re.compile(r"\d+")
-_DATE_PATTERN_RE = re.compile(r"\d{1,4}[/\-.]\d{1,2}[/\-.]\d{1,4}|\d{1,2}[-/ ]+[A-Za-z]{3,9}[-/ ]+\d{2,4}|[A-Za-z]{3,9}\s+\d{1,2},?\s+\d{4}")
+_DATE_PATTERN_RE = re.compile(
+    r"\d{1,4}[/\-.]\d{1,2}[/\-.]\d{1,4}|\d{1,2}[-/ ]+[A-Za-z]{3,9}[-/ ]+\d{2,4}|[A-Za-z]{3,9}\s+\d{1,2},?\s+\d{4}")
 # Contiguous run of digits/commas/dots -- used to locate the numeric
 # portion of an amount while ignoring unrelated punctuation elsewhere in
 # the string (e.g. the period in the "Rs." abbreviation, which is not
@@ -42,12 +43,27 @@ def normalize_amount(raw_text: str | None) -> float | None:
     if not raw_text:
         return None
 
+    # Remove an Indian currency marker before scanning numeric runs so
+    # ``Rs.1,25,000`` cannot be misread as a decimal beginning at ``.1``.
+    raw_text = re.sub(r"(?:₹|rs\.?|inr)\s*", "", raw_text, flags=re.I)
+
     for match in _NUMERIC_RUN_RE.finditer(raw_text):
         run = match.group(0)
         if not any(ch.isdigit() for ch in run):
             continue
         if run.count(".") > 1:
             return None  # ambiguous malformed number -- do not guess which part is real
+
+        integer_part, dot, fractional_part = run.partition(".")
+        if dot and not re.fullmatch(r"\d{1,2}", fractional_part):
+            return None  # cheque amounts support at most two fractional digits
+        if "," in integer_part:
+            # Accept standard three-digit groups and Indian lakh/crore
+            # grouping, while rejecting OCR artifacts such as ``14,0001``.
+            western_grouping = re.fullmatch(r"\d{1,3}(?:,\d{3})+", integer_part)
+            indian_grouping = re.fullmatch(r"\d{1,2}(?:,\d{2})+,\d{3}", integer_part)
+            if not (western_grouping or indian_grouping):
+                return None
 
         prefix = raw_text[: match.start()].rstrip()
         if prefix.endswith("-"):
@@ -77,7 +93,8 @@ def normalize_date(raw_text: str | None) -> str | None:
         return None
     match = _DATE_PATTERN_RE.search(raw_text)
     compact = re.search(r"(?<!\d)\d{8}(?!\d)", raw_text)
-    candidate = match.group(0) if match else (compact.group(0) if compact else raw_text.strip())
+    candidate = match.group(0) if match else (
+        compact.group(0) if compact else raw_text.strip())
     for fmt in _DATE_FORMATS:
         try:
             parsed = datetime.strptime(candidate, fmt)

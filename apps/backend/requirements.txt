@@ -1,5 +1,5 @@
 # Pinned to the versions verified to install and pass tests together on
-# Python 3.14 (see Milestone 0 report). OCR/CV dependencies (Tesseract,
+# Python 3.11.9. OCR/CV dependencies (Tesseract,
 # OpenCV) and ML dependencies (scikit-learn) are intentionally not included
 # yet -- they belong to the milestones that actually use them.
 
@@ -25,7 +25,7 @@ pandas==3.0.5
 # NOTE(vas): numpy 2.5.x is capped out by paddlex (a transitive dependency of
 # the pinned paddleocr 3.7.0) which requires numpy<2.4, while opencv-python-
 # headless requires numpy>=2. The installable overlap is [2.0, 2.4); relax the
-# pin to that range so the full stack resolves on Python 3.13. PaddleOCR and
+# pin to that range so the full stack resolves on Python 3.11. PaddleOCR and
 # Tesseract pins are left untouched.
 numpy>=2.0,<2.4
 Pillow==12.3.0

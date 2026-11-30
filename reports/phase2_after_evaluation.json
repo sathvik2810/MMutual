@@ -1,0 +1,1799 @@
+{
+  "page_count": 31,
+  "field_summary": {
+    "cheque_number": {
+      "PRESENT": 21,
+      "UNCERTAIN": 0,
+      "MISSING": 10,
+      "confidence": {
+        "low": 0,
+        "medium": 0,
+        "high": 21,
+        "unknown": 10
+      }
+    },
+    "account_number": {
+      "PRESENT": 30,
+      "UNCERTAIN": 1,
+      "MISSING": 0,
+      "confidence": {
+        "low": 0,
+        "medium": 1,
+        "high": 30,
+        "unknown": 0
+      }
+    },
+    "micr": {
+      "PRESENT": 21,
+      "UNCERTAIN": 8,
+      "MISSING": 2,
+      "confidence": {
+        "low": 0,
+        "medium": 0,
+        "high": 29,
+        "unknown": 2
+      }
+    },
+    "payee_name": {
+      "PRESENT": 28,
+      "UNCERTAIN": 1,
+      "MISSING": 2,
+      "confidence": {
+        "low": 0,
+        "medium": 0,
+        "high": 29,
+        "unknown": 2
+      }
+    },
+    "date": {
+      "PRESENT": 28,
+      "UNCERTAIN": 0,
+      "MISSING": 3,
+      "confidence": {
+        "low": 0,
+        "medium": 0,
+        "high": 28,
+        "unknown": 3
+      }
+    },
+    "amount": {
+      "PRESENT": 4,
+      "UNCERTAIN": 21,
+      "MISSING": 6,
+      "confidence": {
+        "low": 0,
+        "medium": 0,
+        "high": 25,
+        "unknown": 6
+      }
+    },
+    "amount_in_words": {
+      "PRESENT": 0,
+      "UNCERTAIN": 21,
+      "MISSING": 10,
+      "confidence": {
+        "low": 0,
+        "medium": 0,
+        "high": 21,
+        "unknown": 10
+      }
+    }
+  },
+  "pages": [
+    {
+      "page": 1,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "PARTIAL",
+      "fields": {
+        "cheque_number": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "d6e9c1b0ef5d0099e704e443ddea46ae59ae01c4f895799857fc18673d0a6d3e"
+        },
+        "micr": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "e0f5f26da8fb5140c80e287d0f3e533e2f67cddd8ce4925d896503f5330a55c7"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "17ebb670f65a6df3f990769a40ef75404ff17b550e66d01ecce4194ce733f22d"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "509a4fa4a601f61fc7b768b94105bb7361fedb4576af990e34aff82a5829f8e3"
+        },
+        "amount": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "eb24c7455fde5eef74f4dc39122ff4a11423b32167bd04ad8a0f1b8f4c604bc6"
+        },
+        "amount_in_words": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "d3744116182d30a427a9cef487b4b7456c7bca3c9b08f69c54ceef362da5824f"
+        }
+      },
+      "amount_consistency": "UNCERTAIN",
+      "micr_consistency": "ACCOUNT_FRAGMENT_CONFLICT",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 3,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 2,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "COMPLETED",
+      "fields": {
+        "cheque_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "da33164e954f13b6aea023a27c68fe3bb43ab6a6964638fd9d8718a8793b945c"
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "c3d5e1b3fd17b5667fb3e24034661ac8be14000ea2c4acebd1eb6b32c9861673"
+        },
+        "micr": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "1f3d45c027f031fdc34753991ccb1e79bf5aded4ccab60246d3be413fc35ee94"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "b0d4f65113f072c12e4efbbc11f52b8c55a923f2794c61a042bdbd200d995c33"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "e481a6f973268f7b6f10ebc4d12442459ecf5043e6d3f1a68db1e224a4eecf7f"
+        },
+        "amount": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "20916838f2c0be5fe24bd76e273b6ed8a8ac819f4f54fdc9f99e4698099fe10a"
+        },
+        "amount_in_words": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "63c070f97173e1254d231d46a42eca683893fba3ae8d544b66c3a1d02ff9b21d"
+        }
+      },
+      "amount_consistency": "UNCERTAIN",
+      "micr_consistency": "CHEQUE_NUMBER_DERIVED",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 3,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 3,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "COMPLETED",
+      "fields": {
+        "cheque_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "256f5d0904c35293d4300e2f0ab864dcc7809be3ee73e9a6844c79488d45983e"
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "b82002f0d4cd9b5c1da7c3de7a3e0f63a29405ebf211ee043bcffc8a83ec6a00"
+        },
+        "micr": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "454d7673d4f1589d6424e3cdea9619e5967f5267eecb25bdbc2dd91848f09fb4"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "14723b25f98c4a29f70eeb3a0085041e0ccaf388c81f21fe903c6866e51dee89"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "b2b1dd801a8e4b168733843b1d8e7120ac2ae24ad516d878b59536e3a0195607"
+        },
+        "amount": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "d4972bf4ca3d6ca372f5928b0eb7f4a63298253064176b0802d973434d2397fb"
+        },
+        "amount_in_words": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "2830ab8ed040fc4b26897964626fe150c7e164e414fbdaa5d625a003e9d5049c"
+        }
+      },
+      "amount_consistency": "UNCERTAIN",
+      "micr_consistency": "CHEQUE_NUMBER_DERIVED",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 4,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 4,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "AMBIGUOUS",
+      "fields": {
+        "cheque_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "fc8f0edcb5d04a468c5ab5ae54c6f222a17b83e74da1cc0c49988ebecd644067"
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "97fd848a83370040c65da4a52b3ff3968c077101cf576080070c94b9e889ad78"
+        },
+        "micr": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "82396fb550a954d93095e12e912bc4405b9ad75f163f51a6bc1e87bb8d6d0f7c"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "a9adc207c48a50949fd00774a701eff6428611d526a85a4a4749d53996aa64ce"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "24fe293d0168f0cabd36f26347e15b7e8b120d8bdd315ecd2bd1cb1201867ad9"
+        },
+        "amount": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "2912aa729c973b7d68a2deda6cb5595fdb1e0368cffffaf6a8c135cdea63c83d"
+        },
+        "amount_in_words": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "67cfb9f1233819f0c19f12b0fb18bdca75db72df5541666b8925004ae8f8a2dd"
+        }
+      },
+      "amount_consistency": "UNCERTAIN",
+      "micr_consistency": "CHEQUE_NUMBER_DERIVED",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 4,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 5,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "PARTIAL",
+      "fields": {
+        "cheque_number": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        },
+        "account_number": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "9d025f35c9781f39c2b193008adfa92c1f3ca040fdf280793782a2d57ed24d1a"
+        },
+        "micr": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "1bd5682f6e7a25e79987a72c5c98df345e3d90d381e4bf6caab7e1ac02d2ac3a"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "84d3917b803ed64c1d433013315b4d9fec6513046ad0c20d73278f1c899ff580"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "9127c743fab994f8dd3bbd57b134f08f6cfc755a835a7a15f7e4c193ab7d8efc"
+        },
+        "amount": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "13222412a2abd7775fd28521b570e63341a8ff66395ca63e6fdcf1a059f761da"
+        },
+        "amount_in_words": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "b194bacb9f2587ded093062aa34df7767b4d62df35edf17076f28951a74956a2"
+        }
+      },
+      "amount_consistency": "UNCERTAIN",
+      "micr_consistency": "ACCOUNT_FRAGMENT_CONFLICT",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 3,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 6,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "PARTIAL",
+      "fields": {
+        "cheque_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "ea1e972d62fa5292661c64b2b8661a4043165fdac6cc0fd296be8fe919673c29"
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "edf9c8fad53ffbcefe5259210fa61037018486e17e34833f011875f59a48dfcc"
+        },
+        "micr": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "5ebba21761956368909bea2f9d96e67fdcd391554caf2eb9a0471c1c2a3de186"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "6b94d8bb57b030a1ffd5ca5b1bb7cc39e1ad71e6642e7ce7682ff9b54f669f3c"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "4816bcece3d59695d1656787c1c29de416c186119fce23466f648aafcafe4ca0"
+        },
+        "amount": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": null
+        },
+        "amount_in_words": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "2cb08d1bff37cdca43f8aeeb91fabec1bde307bbeb5e835824d4f6d4f62b846e"
+        }
+      },
+      "amount_consistency": "UNCERTAIN",
+      "micr_consistency": "CHEQUE_NUMBER_DERIVED",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 4,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 7,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "COMPLETED",
+      "fields": {
+        "cheque_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "c901d20f5ad8ecaa13e758ddc30ec5ad6714df46d020beb50dd3df991e077000"
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "f42a4f042562a2ece9dbb2eaa904f377de00e7a2dfd691e55c1da7c54f0275c5"
+        },
+        "micr": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "7e1be6d61e6c710996cc79b31a06ece90d44e869f49c20f71532abf1a1ecb6e0"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "5e4fc8bc4e4ed2878c0641e17d981a5aa06057852039f339d93156f928136959"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "5b7a5a50ba496c7bc9a23b1029cf7bf3b31fdc93094103f75b25e5056cda8d38"
+        },
+        "amount": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "c49d30d68b0814c8a59afd81f950ad420e8a961a4e7013c51005cfd4eda4049c"
+        },
+        "amount_in_words": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "ec7b8800bf610d777eb81cf5c3593bf43ce06b78d69bf3db131181e61b62b744"
+        }
+      },
+      "amount_consistency": "UNCERTAIN",
+      "micr_consistency": "CHEQUE_NUMBER_DERIVED",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 3,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 8,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "COMPLETED",
+      "fields": {
+        "cheque_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "23c2c3a25488e86510514975de1dc98bd50e7cb09ddb4f484e461cc166687fe1"
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "ba98944fa88078d63a41f6596ab7293491f013d180829e117317ef4292f810d5"
+        },
+        "micr": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "abb3d5dccda4bd29dfe53d76be7f5338cd53d89ee59a4d35f7449f34df8aa7f4"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "9184c2b3149f71353efe38b6634bb6d6ac997da28646da56b7ac5da55e019165"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "0ed48ee95552128f3ed7f11fdde0b4ef3d6b3a6d7796f3d9dab3708ab9f1ee71"
+        },
+        "amount": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "fea589a863ce7151584757ffdb9af65bca30cd84e82a3e0a3cf5065c698794f2"
+        },
+        "amount_in_words": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "d038c99e9e5cb420e9d8f6f193968664e307268028f5d7c097fdf4ad3ac872af"
+        }
+      },
+      "amount_consistency": "UNCERTAIN",
+      "micr_consistency": "CHEQUE_NUMBER_DERIVED",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 3,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 9,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "PARTIAL",
+      "fields": {
+        "cheque_number": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "f1823cba7911252c81724ebfcfa184bbbaf7b7fadd6f88a9b2dc260d916df6b8"
+        },
+        "micr": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "28bbc5e2817bd6e1698dea0daf5d79e299b9b7b02895b0b3726cab34dcc67622"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "52b06cd11646c13c1a0f50df6c7aeed6f47ad858a16e4aed9ee797387c8fe650"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "328c79cfbb733f6064d0f7e362631876a88dd91c3e48c7479d6e7ac3aa33e186"
+        },
+        "amount": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        },
+        "amount_in_words": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        }
+      },
+      "amount_consistency": "NOT_CHECKED",
+      "micr_consistency": "ACCOUNT_FRAGMENT_CONFLICT",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 3,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 10,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "PARTIAL",
+      "fields": {
+        "cheque_number": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "9d025f35c9781f39c2b193008adfa92c1f3ca040fdf280793782a2d57ed24d1a"
+        },
+        "micr": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "1a3d7ea21db71f67058ab1722e4cd9a3dc5ce32d7d4ffcef3f96aa8d9fe4a319"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "5d1488f43fb09842e3cd487130aa14242743cc33aaf7db81738eb596908e26df"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "a28df635d72134fcffe934606a8212175e2126c6e5c8f4af8fbff292b0921428"
+        },
+        "amount": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "9796e92016a71f8f8c1a45c357979ea787e1a10f095b41ce6cf6a6a237a64430"
+        },
+        "amount_in_words": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "5217f67ff765cadb417f74a7321bde11ffcde5123cf4ec43da04893ee870761d"
+        }
+      },
+      "amount_consistency": "UNCERTAIN",
+      "micr_consistency": "ACCOUNT_FRAGMENT_CONFLICT",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 3,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 11,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "COMPLETED",
+      "fields": {
+        "cheque_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "fc8f0edcb5d04a468c5ab5ae54c6f222a17b83e74da1cc0c49988ebecd644067"
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "97fd848a83370040c65da4a52b3ff3968c077101cf576080070c94b9e889ad78"
+        },
+        "micr": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "ebdedee1459b44c3dcb1fbb41d38d8cbd238eca1530d362d511aafbe73fccc12"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "e9cb9e5a5d946030532116125ada57371ad1645699d16c374df0631a593d7429"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "bac9c252b2456108c054e88db04ea615a9ba7b9388761e3b6ed1178a70f7a401"
+        },
+        "amount": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "bcf50d4bda859cce39467ace1831a8f52ae5ebb76135b5190b80f9637b2b5104"
+        },
+        "amount_in_words": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "0bdb2585800fea1813621101ab651658fa90d3176568703022dd3f3956239fad"
+        }
+      },
+      "amount_consistency": "UNCERTAIN",
+      "micr_consistency": "CHEQUE_NUMBER_DERIVED",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 5,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 12,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "PARTIAL",
+      "fields": {
+        "cheque_number": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "c3d5e1b3fd17b5667fb3e24034661ac8be14000ea2c4acebd1eb6b32c9861673"
+        },
+        "micr": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "a1173780023f7a02fbc0533b3bffff8cf68c58fa2a67615718daf70509826153"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "bda20572225689b02196274380f04df0fa98e51192b430e6beb86fe491ca3146"
+        },
+        "date": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        },
+        "amount": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        },
+        "amount_in_words": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        }
+      },
+      "amount_consistency": "NOT_CHECKED",
+      "micr_consistency": "ACCOUNT_FRAGMENT_CONFLICT",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 4,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 13,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "COMPLETED",
+      "fields": {
+        "cheque_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "256f5d0904c35293d4300e2f0ab864dcc7809be3ee73e9a6844c79488d45983e"
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "b82002f0d4cd9b5c1da7c3de7a3e0f63a29405ebf211ee043bcffc8a83ec6a00"
+        },
+        "micr": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "e23767fb5c51f23ffa641ed39f71702ebc91c24794d0bf5a71355dc7896767eb"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "4c5204a06c1fb2b1968167a3b06fcba2f664ad96188d5289692a054dc85cd211"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "e35834c32eea06ddd6967f4de8cf1869cbd298bd05a2acc39545de4fe8ad6302"
+        },
+        "amount": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "f56f08e43fd80190939b660a4a6f87ed80c5ef65c22c739e5e96dbf793e7a260"
+        },
+        "amount_in_words": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        }
+      },
+      "amount_consistency": "NOT_CHECKED",
+      "micr_consistency": "CHEQUE_NUMBER_DERIVED",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 5,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 14,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "COMPLETED",
+      "fields": {
+        "cheque_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "7805c084dc4e54fa9f9445fc023e65ab2406611fbb250810b476a886ef2da246"
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "9d025f35c9781f39c2b193008adfa92c1f3ca040fdf280793782a2d57ed24d1a"
+        },
+        "micr": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "cb50d31a0489343a25c69087ba4cf43f1661ad2ecc0c78e8a487d1d9206a8570"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "fe128b964f1a81d30aec99bf70ffa9ffcce03df4fa63c5fc0bb579627d73356e"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "b66afb0bdd6ce5f65ce4f2cc44d25c8e2ae80c6f568bf0d13ba8707b2988fb00"
+        },
+        "amount": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "b54029a40aa0844ec5b7a14e2ae25cd63f68f6ca87a0843245b82e7de929c05e"
+        },
+        "amount_in_words": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "22de8af774756659925a4a55ca94bcdf5f3e4c7139e77b9a9236a35cae3127a9"
+        }
+      },
+      "amount_consistency": "UNCERTAIN",
+      "micr_consistency": "CHEQUE_NUMBER_DERIVED",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 3,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 15,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "PARTIAL",
+      "fields": {
+        "cheque_number": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "medium",
+          "fingerprint": "a4e92bcbd74c528f8eb0223926be844d101996d8c6b5dd33e93e24f8c3dc9f08"
+        },
+        "micr": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "291ba44cc4ddd6aa84c74963a58a763d32b63b20e9ca2b789470572e56ca6f77"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "a0217d3f6bd53a99b3c43f10c9fea5d3b01c4a55c5ee5b9f1d78d2353bd8de41"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "93f98266a47f7a7310032b8d7b2e63a4828a8771d6f83fda7090a82739efaacc"
+        },
+        "amount": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "e910c00f2d31b04b7683331e8671b1bdcfdad2b68108f73dff56ef956babb496"
+        },
+        "amount_in_words": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "efe58b077a2d50e0a57fb14e1b5ebb0ba4e8895bdab4a1787b9e9c7bc128ace8"
+        }
+      },
+      "amount_consistency": "UNCERTAIN",
+      "micr_consistency": "ACCOUNT_FRAGMENT_CONFLICT",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 4,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 16,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "PARTIAL",
+      "fields": {
+        "cheque_number": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "c3d5e1b3fd17b5667fb3e24034661ac8be14000ea2c4acebd1eb6b32c9861673"
+        },
+        "micr": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "ad05eaf212ba543e7882c74942435d8fc3bf3a6194b150b41b0303ef3391b97b"
+        },
+        "date": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        },
+        "amount": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        },
+        "amount_in_words": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        }
+      },
+      "amount_consistency": "NOT_CHECKED",
+      "micr_consistency": "NOT_CHECKED",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 3,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 17,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "COMPLETED",
+      "fields": {
+        "cheque_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "852682f2bf1a4a74379fe5eb04bd2f3c1aa63f7cda4471a70e948c3532dd3d50"
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "f1823cba7911252c81724ebfcfa184bbbaf7b7fadd6f88a9b2dc260d916df6b8"
+        },
+        "micr": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "a591ae11ea6bafc2a7383f5bd6613caa84ab5f9384700a9d2b2b525565501e9e"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "c5a346d0b0c851ed81da73ab552967cd55f089f15b9bf607915fd727837cbb9b"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "b1279e07514b626b3ccf576150fb934777335f1417fa84d0faaa439556db845a"
+        },
+        "amount": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "f5265bf6673d74de3779a1056cdacdac591df37acc53875133cb9800aa62973f"
+        },
+        "amount_in_words": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        }
+      },
+      "amount_consistency": "NOT_CHECKED",
+      "micr_consistency": "CHEQUE_NUMBER_DERIVED",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 3,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 18,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "COMPLETED",
+      "fields": {
+        "cheque_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "23c2c3a25488e86510514975de1dc98bd50e7cb09ddb4f484e461cc166687fe1"
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "ba98944fa88078d63a41f6596ab7293491f013d180829e117317ef4292f810d5"
+        },
+        "micr": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "1a8cb53428bda23d9c6dd34d141e53267d38d81ea7f728db86c79a093e08c1ec"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "46b5fd37c7061f6af4476a3e53f8d6f4e1f43a64aca8bfa38ce28246f7d833f0"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "52e614db6ebcd61f876374466522fcec9cabe75d6b6534763e24f2ef37507582"
+        },
+        "amount": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "8bc9db465993e05726bb0377718bfc6b3ac0085ec69ab1c8287759d678aa6d34"
+        },
+        "amount_in_words": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "ae662b117ebdf96ab22f6640648898de29db6925f2779f58c3f6d85eb94a3ca8"
+        }
+      },
+      "amount_consistency": "UNCERTAIN",
+      "micr_consistency": "CHEQUE_NUMBER_DERIVED",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 4,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 19,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "PARTIAL",
+      "fields": {
+        "cheque_number": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "c6ea22eec39efcea3abd9bf11bdeec59969c20934b340593d742cf135709e751"
+        },
+        "micr": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "f33ceefc894b5499ea317c7dde7124962df843a394917ae926b68adfb26663a5"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "b13e906f8266860f27f1b20b0cf772ed502bdc61d29d8dde5f95c3ac2e64f02c"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "ddcbe98537c81afeba8f75366cb88b459ab0a230804ad6df2cca918381d96e5c"
+        },
+        "amount": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "e9bae7bed3d484c7902f4f974c9bcd1a5f3e9db034f7bd7df1950066e9f55ca4"
+        },
+        "amount_in_words": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        }
+      },
+      "amount_consistency": "NOT_CHECKED",
+      "micr_consistency": "ACCOUNT_FRAGMENT_CONFLICT",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 4,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 20,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "PARTIAL",
+      "fields": {
+        "cheque_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "7805c084dc4e54fa9f9445fc023e65ab2406611fbb250810b476a886ef2da246"
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "9d025f35c9781f39c2b193008adfa92c1f3ca040fdf280793782a2d57ed24d1a"
+        },
+        "micr": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "c12c8c2e4c2d44e9008f151fec591d1ef41d14c23326dc93b144addcef404365"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "9ba51f14d4962fd19c71f17e25bf588290aa9411977cf03a06df9427e7f901cc"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "65d55e5951c0489832a7487a215cbf0aa6efc347c48976ac955929dd9780048e"
+        },
+        "amount": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": null
+        },
+        "amount_in_words": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "381aedd34e7c37b18270e8d9fe706421aa8e68d8ffdcfd1ed31af91a72213f1b"
+        }
+      },
+      "amount_consistency": "UNCERTAIN",
+      "micr_consistency": "CHEQUE_NUMBER_DERIVED",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 5,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 21,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "COMPLETED",
+      "fields": {
+        "cheque_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "7805c084dc4e54fa9f9445fc023e65ab2406611fbb250810b476a886ef2da246"
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "9d025f35c9781f39c2b193008adfa92c1f3ca040fdf280793782a2d57ed24d1a"
+        },
+        "micr": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "c12c8c2e4c2d44e9008f151fec591d1ef41d14c23326dc93b144addcef404365"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "9ba51f14d4962fd19c71f17e25bf588290aa9411977cf03a06df9427e7f901cc"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "65d55e5951c0489832a7487a215cbf0aa6efc347c48976ac955929dd9780048e"
+        },
+        "amount": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "1bbf6e02466e93e53dd15612c3e5aa2f1124728686661205c8e63aca2d95499a"
+        },
+        "amount_in_words": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "65a0fe41d24ca716c2c52786a3752b5c08d7e0110a14f46398be4b8971375780"
+        }
+      },
+      "amount_consistency": "UNCERTAIN",
+      "micr_consistency": "CHEQUE_NUMBER_DERIVED",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 5,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 22,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "COMPLETED",
+      "fields": {
+        "cheque_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "fc8f0edcb5d04a468c5ab5ae54c6f222a17b83e74da1cc0c49988ebecd644067"
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "97fd848a83370040c65da4a52b3ff3968c077101cf576080070c94b9e889ad78"
+        },
+        "micr": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "53a48b7287216e61935b050fc14fdd4994f11de00df6b2a63498ef37a27af369"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "208355e6211983fd4060cd684285ff3524a55a5b0584ab8d271fc67fe4b18619"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "adba2c5c22483f9d471979e70e546d756acbda69b045dc82cbc85752bbf9021b"
+        },
+        "amount": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "5eff21d8726f36c579d910862df36784d7adad7e61911af767ebb4aed3d4f823"
+        },
+        "amount_in_words": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        }
+      },
+      "amount_consistency": "NOT_CHECKED",
+      "micr_consistency": "CHEQUE_NUMBER_DERIVED",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 5,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 23,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "COMPLETED",
+      "fields": {
+        "cheque_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "da33164e954f13b6aea023a27c68fe3bb43ab6a6964638fd9d8718a8793b945c"
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "c3d5e1b3fd17b5667fb3e24034661ac8be14000ea2c4acebd1eb6b32c9861673"
+        },
+        "micr": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "e6d7f561307a86fd47c4ffb79217390e4b5f38582bb0d39a069eaae5bab76aac"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "17264ed3b6be545beffefb439e8a311108079e07146be6407e47f0511cc08401"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "310fc2ef8eef77f2a3aef4799cb962c3a5439d8286c6532c6801f961389f8b48"
+        },
+        "amount": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "94c93e263ae27b514ad0669be0e82ad1a7ff8ca82d7226872499a3ad70052bed"
+        },
+        "amount_in_words": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "66acb61c17a51a1c09cb70e46f26f1e84650ad1e715c182d4531d9ed1a471a5f"
+        }
+      },
+      "amount_consistency": "UNCERTAIN",
+      "micr_consistency": "CHEQUE_NUMBER_DERIVED",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 6,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 24,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "PARTIAL",
+      "fields": {
+        "cheque_number": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "b82002f0d4cd9b5c1da7c3de7a3e0f63a29405ebf211ee043bcffc8a83ec6a00"
+        },
+        "micr": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "afdc46f514159a13131075d9ed87aa2ebc276e667829ef1ee28fad6ed6dce826"
+        },
+        "date": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        },
+        "amount": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "9bdbf5cf8da7616d0487af9da8402d22b76abe83c4f5eadc223e662baa94dbc8"
+        },
+        "amount_in_words": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "2ddf9e44b6a620c0f87f8f3566012d81b7d2be45cbe01d0695dc5492a537201a"
+        }
+      },
+      "amount_consistency": "FAIL",
+      "micr_consistency": "NOT_CHECKED",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 4,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 25,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "COMPLETED",
+      "fields": {
+        "cheque_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "852682f2bf1a4a74379fe5eb04bd2f3c1aa63f7cda4471a70e948c3532dd3d50"
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "f1823cba7911252c81724ebfcfa184bbbaf7b7fadd6f88a9b2dc260d916df6b8"
+        },
+        "micr": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "1b4e44df32481d7b3f39be57d1551cd1a06f49c0baeb228da7eecd8eb44849c7"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "5d97488d367b14abc13881a3a517d8c04c750284b6d7b3fd322e950cc971478f"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "f2f8a98abb0d230479d6d1e3a97183d0fe761ce7607d95e1eef64ee99d70c559"
+        },
+        "amount": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "e0bcc71a6d766abddbe1cb6ebc04da7b0393c58e6beb6cf4d34e194eb2c70152"
+        },
+        "amount_in_words": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "6d4848c384cd84f902385ee4e2bf1132327023cd88a01c88e523b4fa2afb16f8"
+        }
+      },
+      "amount_consistency": "UNCERTAIN",
+      "micr_consistency": "CHEQUE_NUMBER_DERIVED",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 4,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 26,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "PARTIAL",
+      "fields": {
+        "cheque_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "23c2c3a25488e86510514975de1dc98bd50e7cb09ddb4f484e461cc166687fe1"
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "ba98944fa88078d63a41f6596ab7293491f013d180829e117317ef4292f810d5"
+        },
+        "micr": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "a66b7af5019374c10b00d64989389fa1a0d70d0e3c830f8f147c883cf8559ae4"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "bb0ad24c8cdeecb1f15db5cffbf6640a219220ce66ff4439f6fd18d69abef92c"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "398ad78597707b99077f12d74ef76516e09fb0e0814d6650547ff688c533d004"
+        },
+        "amount": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        },
+        "amount_in_words": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        }
+      },
+      "amount_consistency": "NOT_CHECKED",
+      "micr_consistency": "CHEQUE_NUMBER_DERIVED",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 5,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 27,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "PARTIAL",
+      "fields": {
+        "cheque_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "ea1e972d62fa5292661c64b2b8661a4043165fdac6cc0fd296be8fe919673c29"
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "edf9c8fad53ffbcefe5259210fa61037018486e17e34833f011875f59a48dfcc"
+        },
+        "micr": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "d36d47b820b3e40b761b54e53dfeee0185a4b850839c5adf17dbda50ae00a8bc"
+        },
+        "payee_name": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "b4e13e42b824554c8dceb7cb56f64934a0bb186633358d820d83fca722cfc2ea"
+        },
+        "amount": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "13222412a2abd7775fd28521b570e63341a8ff66395ca63e6fdcf1a059f761da"
+        },
+        "amount_in_words": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "a8e15fd3a2c2625c07f81a2ff9a12d51c01614a56efb82a028985cf6738da48d"
+        }
+      },
+      "amount_consistency": "UNCERTAIN",
+      "micr_consistency": "CHEQUE_NUMBER_DERIVED",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 6,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 28,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "PARTIAL",
+      "fields": {
+        "cheque_number": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "f42a4f042562a2ece9dbb2eaa904f377de00e7a2dfd691e55c1da7c54f0275c5"
+        },
+        "micr": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "f475e154320d33edf8b7d0bb387b412699b6963719f878373538d035856918ce"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "1c98f70e3960522edbf12df24f49b09b38737a886c56a944785a6f1067ba568c"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "86b8bfa80dac224eda53bb0736fbb5dacf04d3fffec29011428659d8b4638242"
+        },
+        "amount": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": null
+        },
+        "amount_in_words": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "866c430add25871196bc91eaae3716ea24320488e4867d395ab911cb79465458"
+        }
+      },
+      "amount_consistency": "UNCERTAIN",
+      "micr_consistency": "ACCOUNT_FRAGMENT_CONFLICT",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 4,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 29,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "PARTIAL",
+      "fields": {
+        "cheque_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "852682f2bf1a4a74379fe5eb04bd2f3c1aa63f7cda4471a70e948c3532dd3d50"
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "f1823cba7911252c81724ebfcfa184bbbaf7b7fadd6f88a9b2dc260d916df6b8"
+        },
+        "micr": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "e75a2cb0a9d16346793a5625cf1b1531a5b40cc538ba04a4af8335e6a04c8305"
+        },
+        "payee_name": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "5559eceaa03c1379debfa542759d61a1b400d46e0035932ab798801fd388dbe7"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "ecffdf207564201dab5c59ce6e5b5de71a6120223429960f5ea00759b2dbe68f"
+        },
+        "amount": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        },
+        "amount_in_words": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        }
+      },
+      "amount_consistency": "NOT_CHECKED",
+      "micr_consistency": "CHEQUE_NUMBER_DERIVED",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 6,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 30,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "PARTIAL",
+      "fields": {
+        "cheque_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "23c2c3a25488e86510514975de1dc98bd50e7cb09ddb4f484e461cc166687fe1"
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "ba98944fa88078d63a41f6596ab7293491f013d180829e117317ef4292f810d5"
+        },
+        "micr": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "bb6fa6d972049ca22a61b081b9d612b17d41dc3b34f7c52266a0dc3ee75c7ad2"
+        },
+        "payee_name": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "cd43394f86798a84d6aadd9c2daef3bca13c1892bff5f54eff69939af4ded486"
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "655b806da047c297c41a668d7e160b42f6d8581099fcccef8d5f320242fb78f3"
+        },
+        "amount": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        },
+        "amount_in_words": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        }
+      },
+      "amount_consistency": "NOT_CHECKED",
+      "micr_consistency": "CHEQUE_NUMBER_DERIVED",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 5,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    },
+    {
+      "page": 31,
+      "ocr_status": "COMPLETED",
+      "extraction_status": "PARTIAL",
+      "fields": {
+        "cheque_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "ea1e972d62fa5292661c64b2b8661a4043165fdac6cc0fd296be8fe919673c29"
+        },
+        "account_number": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "edf9c8fad53ffbcefe5259210fa61037018486e17e34833f011875f59a48dfcc"
+        },
+        "micr": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "4d8fe4cbb52c7887f94c2662f3e5dd8dae0ee7d1ef29c84b5be0a884990b5abc"
+        },
+        "payee_name": {
+          "state": "MISSING",
+          "confidence_band": "unknown",
+          "fingerprint": null
+        },
+        "date": {
+          "state": "PRESENT",
+          "confidence_band": "high",
+          "fingerprint": "032477f1c09ec1c0c97576cae1a80544a1a038e2cc9a978f8623ccfd4dd246c1"
+        },
+        "amount": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "59c0d8acd89a3a10755c36af975e428fe8fca6cb5e53a9230ea5c5f3316bdf00"
+        },
+        "amount_in_words": {
+          "state": "UNCERTAIN",
+          "confidence_band": "high",
+          "fingerprint": "d0f2813531f34796b37b9f263d51eac48f243657b30b4db0bb0079142be7a28d"
+        }
+      },
+      "amount_consistency": "UNCERTAIN",
+      "micr_consistency": "CHEQUE_NUMBER_DERIVED",
+      "workflow": {
+        "signature_status": "UNAVAILABLE",
+        "anomaly_status": "INSUFFICIENT_DATA",
+        "unavailable_risk_inputs": 4,
+        "decision": "REVIEW",
+        "decision_reason_count": 5,
+        "audit_events": 12,
+        "review_completed": true
+      }
+    }
+  ],
+  "baseline_comparison": {
+    "cheque_number": {
+      "state_changed": 0,
+      "value_changed": 0
+    },
+    "account_number": {
+      "state_changed": 0,
+      "value_changed": 0
+    },
+    "micr": {
+      "state_changed": 0,
+      "value_changed": 0
+    },
+    "payee_name": {
+      "state_changed": 0,
+      "value_changed": 0
+    },
+    "date": {
+      "state_changed": 0,
+      "value_changed": 0
+    },
+    "amount": {
+      "state_changed": 4,
+      "value_changed": 1
+    },
+    "amount_in_words": {
+      "state_changed": 0,
+      "value_changed": 1
+    }
+  },
+  "pagewise_state_changes": [
+    {
+      "page": 5,
+      "fields": [
+        {
+          "field": "amount",
+          "before": "MISSING",
+          "after": "UNCERTAIN"
+        }
+      ]
+    },
+    {
+      "page": 6,
+      "fields": [
+        {
+          "field": "amount",
+          "before": "MISSING",
+          "after": "UNCERTAIN"
+        }
+      ]
+    },
+    {
+      "page": 20,
+      "fields": [
+        {
+          "field": "amount",
+          "before": "MISSING",
+          "after": "UNCERTAIN"
+        }
+      ]
+    },
+    {
+      "page": 28,
+      "fields": [
+        {
+          "field": "amount",
+          "before": "MISSING",
+          "after": "UNCERTAIN"
+        }
+      ]
+    }
+  ]
+}

@@ -14,7 +14,10 @@ not calculate a fraud/risk score, and does not approve/reject anything
 from __future__ import annotations
 
 from datetime import date, datetime, timezone
+import logging
+import time
 
+from app.core.config import settings
 from app.repositories.banking_repository import BankingDataRepository, get_banking_repository
 from app.repositories.cheque_repository import get_cheque_repository
 from app.services.audit import audit_service
@@ -29,10 +32,51 @@ from app.services.validation.validators.duplicate_validator import check_duplica
 from app.services.validation.validators.payee_validator import check_payee_match
 from app.services.validation.validators.required_fields import check_required_fields
 from app.services.validation.validators.routing_validator import check_routing_transit
+from app.services.validation.validators.micr_validator import check_micr
+
+logger = logging.getLogger(__name__)
 
 
 def _field_value(fields: dict, name: str):
     return fields.get(name, {}).get("value")
+
+
+def _check_extraction_confidence(extraction: dict) -> CheckResult:
+    """Carry OCR uncertainty into validation so it cannot disappear before decisions."""
+    fields = extraction.get("fields", {})
+    review_fields = {
+        "cheque_number", "account_number", "routing_transit_number", "payee_name",
+        "date", "amount", "amount_in_words", "micr",
+    }
+    ambiguous = set(extraction.get("ambiguous_fields", []))
+    uncertain: list[str] = []
+    for name in sorted(review_fields):
+        field = fields.get(name)
+        if not isinstance(field, dict):
+            continue
+        value = field.get("value")
+        raw_value = field.get("raw_value")
+        if value in (None, "") and not raw_value:
+            continue
+        confidence = field.get("confidence")
+        has_confidence_metadata = "confidence" in field or "source" in field
+        if (name in ambiguous or field.get("validation_status") == "UNCERTAIN"
+                or (has_confidence_metadata and confidence is None)
+                or (confidence is not None and confidence < settings.ocr_field_low_confidence_threshold)
+                or value in (None, "")):
+            uncertain.append(name)
+
+    severity = settings.validation_severities.get("EXTRACTION_CONFIDENCE", "HIGH")
+    if uncertain:
+        return CheckResult(
+            "EXTRACTION_CONFIDENCE", "WARNING", severity,
+            "One or more extracted cheque fields are missing, ambiguous, or below the configured OCR confidence threshold; manual verification is required.",
+            details={"uncertain_fields": uncertain},
+        )
+    return CheckResult(
+        "EXTRACTION_CONFIDENCE", "PASS", "INFO",
+        "All populated decision fields have usable confidence and no unresolved OCR ambiguity.",
+    )
 
 
 def _collect_live_duplicate_candidates(cheque_id: str) -> list[dict]:
@@ -61,6 +105,7 @@ def validate_cheque(
     processing_date: date | None = None,
     banking_repo: BankingDataRepository | None = None,
 ) -> ValidationSummary:
+    start = time.perf_counter()
     repo = get_cheque_repository()
     record = repo.get(cheque_id)
     if record is None:
@@ -79,15 +124,18 @@ def validate_cheque(
     checks: dict[str, CheckResult] = {}
 
     checks["REQUIRED_FIELDS"] = check_required_fields(fields)
+    checks["EXTRACTION_CONFIDENCE"] = _check_extraction_confidence(extraction)
 
     account_number = _field_value(fields, "account_number")
-    account_exists_result, account = check_account_exists(account_number, banking_repo)
+    account_exists_result, account = check_account_exists(
+        account_number, banking_repo)
     checks["ACCOUNT_EXISTS"] = account_exists_result
     checks["ACCOUNT_STATUS"] = check_account_status(account)
 
     cheque_number = _field_value(fields, "cheque_number")
     checks["CHEQUE_SERIES"] = check_cheque_series(cheque_number, account)
-    cheque_status_result, issuance = check_cheque_status(account_number, cheque_number, banking_repo)
+    cheque_status_result, issuance = check_cheque_status(
+        account_number, cheque_number, banking_repo)
     checks["CHEQUE_STATUS"] = cheque_status_result
 
     date_value = _field_value(fields, "date")
@@ -98,12 +146,30 @@ def validate_cheque(
 
     routing_value = _field_value(fields, "routing_transit_number")
     checks["ROUTING_TRANSIT"] = check_routing_transit(routing_value, account)
+    checks["MICR"] = check_micr(fields, extraction.get("validation_results", {}))
 
     amount_value = _field_value(fields, "amount")
     checks["AMOUNT"] = check_amount(amount_value)
 
     amount_in_words_value = _field_value(fields, "amount_in_words")
-    checks["AMOUNT_CONSISTENCY"] = check_amount_consistency(amount_value, amount_in_words_value)
+    amount_field = fields.get("amount", {})
+    amount_words_field = fields.get("amount_in_words", {})
+    if (isinstance(amount_field, dict) and amount_field.get("source") == "ocr_derived") or (
+        isinstance(amount_words_field, dict)
+        and amount_words_field.get("validation_status") == "UNCERTAIN"
+    ):
+        checks["AMOUNT_CONSISTENCY"] = CheckResult(
+            "AMOUNT_CONSISTENCY", "WARNING",
+            settings.validation_severities.get("AMOUNT_CONSISTENCY", "HIGH"),
+            "OCR could not reliably verify the amount figures against the amount in words; manual verification is required.",
+            details={
+                "numeric_amount_ocr": amount_field.get("raw_value") if isinstance(amount_field, dict) else None,
+                "amount_in_words_ocr": amount_words_field.get("raw_value") if isinstance(amount_words_field, dict) else None,
+            },
+        )
+    else:
+        checks["AMOUNT_CONSISTENCY"] = check_amount_consistency(
+            amount_value, amount_in_words_value)
 
     live_candidates = _collect_live_duplicate_candidates(cheque_id)
     checks["DUPLICATE_CHECK"] = check_duplicate(
@@ -130,6 +196,11 @@ def validate_cheque(
         event_type="VALIDATION_COMPLETED", cheque_id=cheque_id, source="SYSTEM",
         new_status="VALIDATED", action="RUN_VALIDATION", result=overall_status,
         reason=summary.validation_message,
+    )
+
+    logger.info(
+        "ocr_stage stage=validation duration_ms=%.2f status=%s",
+        (time.perf_counter() - start) * 1000, overall_status,
     )
 
     return summary

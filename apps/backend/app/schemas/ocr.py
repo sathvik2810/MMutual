@@ -54,5 +54,6 @@ class OCRResultResponse(BaseModel):
     image_height: int = 0
     extraction_warnings: list[str] = Field(default_factory=list)
     validation_results: dict[str, Any] = Field(default_factory=dict)
+    candidate_evidence: dict[str, Any] = Field(default_factory=dict)
     status: str  # "SUCCESS" | "FAILED" (docs/26 S12 example)
     error_message: str | None = None

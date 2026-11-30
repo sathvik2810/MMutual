@@ -84,6 +84,15 @@ def test_validation_factor_not_run_is_max_contribution():
     assert factor.contribution == factor.max_contribution
 
 
+def test_fraud_stage_unavailable_inputs_are_preserved_for_decisions():
+    unavailable = risk_service._unavailable_fraud_inputs(
+        {"unavailable_inputs": ["DUPLICATE_DETECTION", "TRANSACTION_HISTORY", "SIGNATURE_ANALYSIS"]},
+        {"risk_level": "UNAVAILABLE"},
+    )
+
+    assert unavailable == ["DUPLICATE_DETECTION", "TRANSACTION_HISTORY"]
+
+
 def test_ocr_factor_bands():
     high_conf = risk_service._ocr_factor({"average_confidence": 98.0})
     low_conf = risk_service._ocr_factor({"average_confidence": 40.0})

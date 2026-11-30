@@ -28,6 +28,7 @@ from app.repositories.cheque_repository import get_cheque_repository
 from app.repositories.postgres_banking_repository import PostgresBankingDataRepository
 from app.repositories.postgres_cheque_repository import PostgresChequeRepository
 from app.repositories.review_repository import get_review_repository
+from tests.current_cheque_samples import current_filled_cheque_image
 
 client = TestClient(app)
 
@@ -135,7 +136,7 @@ def test_audit_endpoint_404_for_unknown_cheque():
 def test_audit_endpoint_empty_events_before_any_processing():
     upload = client.post(
         "/api/v1/cheques/upload",
-        files={"file": ("c.png", (DATA_DIR / "sample_cheques" / "valid" / "CHK-2026-000001.png").read_bytes(), "image/png")},
+        files={"file": ("current-filled-cheque.png", current_filled_cheque_image(), "image/png")},
     )
     cheque_id = upload.json()["cheque_id"]
     resp = client.get(f"/api/v1/cheques/{cheque_id}/audit")

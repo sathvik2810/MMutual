@@ -7,6 +7,7 @@ else talks to the `OCREngine` protocol from engine.py.
 from __future__ import annotations
 
 import time
+import logging
 
 import numpy as np
 import pytesseract
@@ -15,6 +16,8 @@ from PIL import Image
 from app.core.config import settings
 from app.services.ocr.engine import OCRRawResult, WordBox
 from app.services.ocr.exceptions import OCREngineUnavailableError
+
+logger = logging.getLogger(__name__)
 
 pytesseract.pytesseract.tesseract_cmd = settings.tesseract_cmd_path
 
@@ -94,8 +97,15 @@ class TesseractOCREngine:
             if conf >= 0:
                 confidences.append(conf)
 
-        raw_text = pytesseract.image_to_string(pil_image, config=run_config)
-        average_confidence = sum(confidences) / len(confidences) if confidences else 0.0
+        # image_to_data already contains the recognized words. Reusing them
+        # avoids a second full-image Tesseract invocation on fallback.
+        raw_text = "\n".join(
+            data["text"][i].strip()
+            for i in range(len(data["text"]))
+            if data["text"][i].strip()
+        )
+        average_confidence = sum(confidences) / \
+            len(confidences) if confidences else 0.0
         elapsed_ms = (time.perf_counter() - start) * 1000
 
         if not words:
@@ -104,6 +114,11 @@ class TesseractOCREngine:
             status = "LOW_CONFIDENCE"
         else:
             status = "COMPLETED"
+
+        logger.info(
+            "ocr_stage stage=tesseract_inference duration_ms=%.2f status=%s words=%d",
+            elapsed_ms, status, len(words),
+        )
 
         return OCRRawResult(
             engine_name=self.name,

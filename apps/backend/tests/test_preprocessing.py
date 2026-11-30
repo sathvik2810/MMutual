@@ -10,7 +10,6 @@ docs/13_Image_Preprocessing.md S28's documented test categories.
 
 from __future__ import annotations
 
-import glob
 import io
 from pathlib import Path
 
@@ -21,13 +20,13 @@ from PIL import Image, ImageEnhance, ImageFilter
 
 from app.main import app
 from app.repositories.cheque_repository import get_cheque_repository
+from tests.current_cheque_samples import current_filled_cheque_image
 
 client = TestClient(app)
 
 # Absolute, invocation-directory-independent path (works whether pytest is
 # run from apps/backend/ or the repo root).
 _REPO_ROOT = Path(__file__).resolve().parents[3]
-_SAMPLE_PATHS = glob.glob(str(_REPO_ROOT / "data" / "sample_cheques" / "valid" / "*.png"))
 
 
 @pytest.fixture(autouse=True)
@@ -38,9 +37,7 @@ def _clean_repository():
 
 @pytest.fixture(scope="module")
 def base_cheque_bytes() -> bytes:
-    assert _SAMPLE_PATHS, "Milestone 1 sample cheques not found -- run scripts/generate_synthetic_data.py"
-    with open(_SAMPLE_PATHS[0], "rb") as handle:
-        return handle.read()
+    return current_filled_cheque_image()
 
 
 def _upload_and_get_quality(content: bytes, filename="cheque.png") -> dict:

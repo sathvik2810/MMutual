@@ -76,6 +76,13 @@ def evaluate(
         triggered.append("POSSIBLE_DUPLICATE_REVIEW")
         reasons.append("Duplicate evidence is potential rather than confirmed.")
 
+    if (fraud_analysis.get("duplicate_analysis") or {}).get("d4_inconsistency") or any(
+        indicator.get("type") == "CHEQUE_NUMBER_REUSE_INCONSISTENCY"
+        for indicator in fraud_analysis.get("indicators", [])
+    ):
+        triggered.append("CHEQUE_NUMBER_REUSE_REVIEW")
+        reasons.append("The same account and cheque number were seen with a different known amount or date.")
+
     signature_risk_level = (signature_analysis or {}).get("risk_level")
     if signature_analysis is None or signature_risk_level in _SIGNATURE_REVIEW_LEVELS:
         triggered.append("SIGNATURE_UNCERTAIN_REVIEW")

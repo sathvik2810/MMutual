@@ -13,6 +13,7 @@ its result to a separate processed-image path (docs/13 S4).
 from __future__ import annotations
 
 import time
+import logging
 from dataclasses import dataclass, field
 
 import cv2
@@ -30,6 +31,8 @@ from app.services.preprocessing.operations import (
     resize_if_needed,
 )
 from app.services.preprocessing.quality_assessment import QualityResult, assess_image_quality
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -83,7 +86,8 @@ def preprocess_image(cheque_id: str, image: np.ndarray) -> PreprocessingResult:
             working = reduce_noise(working)
             operations.append("noise_reduction")
 
-        contrast_factor = next(f for f in quality.factors if f.name == "contrast")
+        contrast_factor = next(
+            f for f in quality.factors if f.name == "contrast")
         if contrast_factor.status == "WARNING":
             working = enhance_contrast(working)
             operations.append("contrast_enhancement")
@@ -99,7 +103,8 @@ def preprocess_image(cheque_id: str, image: np.ndarray) -> PreprocessingResult:
             working = cropped
             operations.append("crop")
 
-        resolution_factor = next(f for f in quality.factors if f.name == "resolution")
+        resolution_factor = next(
+            f for f in quality.factors if f.name == "resolution")
         if resolution_factor.status == "WARNING":
             resized, was_resized = resize_if_needed(working)
             if was_resized:
@@ -112,6 +117,8 @@ def preprocess_image(cheque_id: str, image: np.ndarray) -> PreprocessingResult:
 
         elapsed_ms = (time.perf_counter() - start) * 1000
         height, width = working.shape[:2]
+        logger.info(
+            "ocr_stage stage=preprocessing duration_ms=%.2f operations=%s", elapsed_ms, operations)
 
         return PreprocessingResult(
             preprocessing_status="COMPLETED",
@@ -124,11 +131,13 @@ def preprocess_image(cheque_id: str, image: np.ndarray) -> PreprocessingResult:
         )
     except Exception as exc:  # noqa: BLE001 - preprocessing must fail safely, never crash the request
         elapsed_ms = (time.perf_counter() - start) * 1000
-        fallback_quality = QualityResult(quality_status="UNSUITABLE", factors=[])
+        fallback_quality = QualityResult(
+            quality_status="UNSUITABLE", factors=[])
         return PreprocessingResult(
             preprocessing_status="FAILED",
             quality=fallback_quality,
             operations=operations,
             processing_time_ms=elapsed_ms,
-            error_message=str(exc) if isinstance(exc, CorruptedFileError) else "Preprocessing failed.",
+            error_message=str(exc) if isinstance(
+                exc, CorruptedFileError) else "Preprocessing failed.",
         )

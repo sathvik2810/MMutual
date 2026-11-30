@@ -454,6 +454,21 @@ def test_duplicate_check_not_checked_when_banking_data_unavailable():
     assert result.status == "NOT_CHECKED"
 
 
+def test_duplicate_check_still_detects_live_match_when_banking_data_unavailable():
+    repo = _FakeBankingRepo(unavailable=True)
+    result = check_duplicate(
+        cheque_id="CHK-2", account_number="9000010001", cheque_number="000100",
+        amount=100.0, date_value="2026-08-01", banking_repo=repo,
+        live_candidates=[{
+            "cheque_id": "CHK-1", "account_number": "9000010001",
+            "cheque_number": "000100", "amount": 100.0,
+            "cheque_date": "2026-08-01",
+        }],
+    )
+    assert result.status == "FAIL"
+    assert result.details["matched_cheque_id"] == "CHK-1"
+
+
 # --------------------------------------------------------------------
 # CROSS_FIELD
 # --------------------------------------------------------------------

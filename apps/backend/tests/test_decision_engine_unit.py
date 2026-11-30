@@ -63,6 +63,15 @@ def test_approval_requires_low_overall_risk_level_not_just_low_score():
     assert decision != "APPROVE"
 
 
+def test_cheque_number_reuse_with_changed_known_amount_routes_to_review():
+    fraud = _fraud()
+    fraud["duplicate_analysis"]["d4_inconsistency"] = True
+    decision, rules, reasons, escalation = _evaluate(fraud_analysis=fraud)
+    assert decision == "REVIEW"
+    assert "CHEQUE_NUMBER_REUSE_REVIEW" in rules
+    assert reasons and escalation
+
+
 # --- REJECT: hard rules (Priority 1) ---
 
 def test_invalid_account_hard_rejects_regardless_of_low_score():

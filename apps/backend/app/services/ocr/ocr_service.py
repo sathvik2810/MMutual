@@ -13,10 +13,13 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass
+import logging
 
 from app.services.ocr.engine import OCREngine, OCRRawResult
 from app.services.ocr.tesseract_engine import get_ocr_engine, get_tesseract_engine
 from app.services.preprocessing.preprocessing_service import load_image_bgr
+
+logger = logging.getLogger(__name__)
 
 
 def _extraction_quality(result: OCRRawResult, image) -> int:
@@ -53,7 +56,12 @@ def run_ocr_for_cheque(
     attempts = 0
 
     try:
+        load_start = time.perf_counter()
         processed_image = load_image_bgr(processed_image_path)
+        logger.info(
+            "ocr_stage stage=image_loading duration_ms=%.2f path=%s",
+            (time.perf_counter() - load_start) * 1000, processed_image_path,
+        )
     except Exception as exc:  # noqa: BLE001
         elapsed_ms = (time.perf_counter() - start) * 1000
         failed = OCRRawResult(
@@ -69,44 +77,57 @@ def run_ocr_for_cheque(
     try:
         result = engine.run(processed_image)
         if result.status in ("FAILED", "PARTIAL", "LOW_CONFIDENCE") or not result.raw_text.strip() or len(result.words) < 2:
-            errors.append(result.error_message or "Primary OCR output was empty or insufficient.")
+            errors.append(
+                result.error_message or "Primary OCR output was empty or insufficient.")
             result = None
     except Exception as exc:  # Paddle can fail during import, model loading, or inference.
         errors.append(str(exc))
 
     if result is None and engine.name != "Tesseract":
+        logger.info(
+            "ocr_stage stage=primary_quality_gate decision=tesseract_fallback reason=unusable_output")
         fallback = get_tesseract_engine()
         try:
             attempts += 1
             result = fallback.run(processed_image)
             if errors:
-                result.error_message = "Primary OCR fallback: " + "; ".join(errors)
+                result.error_message = "Primary OCR fallback: " + \
+                    "; ".join(errors)
         except Exception as exc:
             errors.append(str(exc))
     elif result is not None and engine.name != "Tesseract":
-        # OCR can return many high-confidence boxes while missing a labeled
-        # cheque field. Use Tesseract as a genuine fallback when its
-        # extraction evidence scores better, retaining Paddle on ties.
+        # Do not pay for a second OCR engine when the primary result already
+        # contains reliable evidence for every required field. Tesseract is
+        # reserved for clearly insufficient Paddle evidence.
         try:
             primary_score = _extraction_quality(result, processed_image)
-            fallback = get_tesseract_engine()
-            attempts += 1
-            fallback_result = fallback.run(processed_image)
-            if (fallback_result.status not in ("FAILED", "PARTIAL", "LOW_CONFIDENCE")
-                    and fallback_result.raw_text.strip() and len(fallback_result.words) >= 2
-                    and _extraction_quality(fallback_result, processed_image) > primary_score):
-                fallback_result.error_message = (
-                    f"PaddleOCR extraction incomplete (quality {primary_score}); "
-                    "Tesseract fallback produced stronger field evidence."
-                )
-                result = fallback_result
+            from app.services.extraction.extraction_service import REQUIRED_FIELDS
+            reliable = primary_score >= len(REQUIRED_FIELDS)
+            logger.info(
+                "ocr_stage stage=primary_quality_gate decision=%s quality_score=%d",
+                "stop" if reliable else "tesseract_fallback",
+                primary_score,
+            )
+            if not reliable:
+                fallback = get_tesseract_engine()
+                attempts += 1
+                fallback_result = fallback.run(processed_image)
+                if (fallback_result.status not in ("FAILED", "PARTIAL", "LOW_CONFIDENCE")
+                        and fallback_result.raw_text.strip() and len(fallback_result.words) >= 2
+                        and _extraction_quality(fallback_result, processed_image) > primary_score):
+                    fallback_result.error_message = (
+                        f"PaddleOCR extraction incomplete (quality {primary_score}); "
+                        "Tesseract fallback produced stronger field evidence."
+                    )
+                    result = fallback_result
         except Exception as exc:
             # Fallback quality evaluation is best-effort; retain valid Paddle
             # output when Tesseract is unavailable or itself errors.
             errors.append(f"Tesseract quality fallback unavailable: {exc}")
     elif result is None:
         # A caller may explicitly inject Tesseract for isolated adapter use.
-        result = OCRRawResult(engine.name, engine.version, "", status="FAILED", error_message="; ".join(errors))
+        result = OCRRawResult(engine.name, engine.version, "",
+                              status="FAILED", error_message="; ".join(errors))
 
     if result is None:
         fallback = get_tesseract_engine()
@@ -124,4 +145,8 @@ def run_ocr_for_cheque(
             pass
 
     total_elapsed_ms = (time.perf_counter() - start) * 1000
+    logger.info(
+        "ocr_stage stage=ocr_orchestration duration_ms=%.2f attempts=%d engine=%s",
+        total_elapsed_ms, attempts, result.engine_name,
+    )
     return OCRRunOutcome(result=result, attempts=attempts, total_processing_time_ms=total_elapsed_ms)

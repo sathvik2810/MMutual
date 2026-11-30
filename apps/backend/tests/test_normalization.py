@@ -32,6 +32,12 @@ class TestNormalizeAmount:
     def test_multiple_decimal_points_rejected(self):
         assert normalization.normalize_amount("12.34.56") is None
 
+    def test_malformed_comma_grouping_is_rejected(self):
+        assert normalization.normalize_amount("14,0001") is None
+
+    def test_indian_comma_grouping_is_accepted(self):
+        assert normalization.normalize_amount("1,25,000") == 125000.0
+
 
 class TestNormalizeDate:
     def test_dd_mm_yyyy_to_iso(self):

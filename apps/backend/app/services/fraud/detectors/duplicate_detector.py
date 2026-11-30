@@ -14,7 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from app.core.config import settings
-from app.repositories.banking_repository import BankingDataRepository, BankingDataUnavailableError
+from app.repositories.banking_repository import BankingDataRepository, BankingDataUnavailableError, ImageHashRecord
 from app.services.fraud.detectors.image_hasher import hamming_distance_hex, similarity_from_hamming
 
 STATUSES = ("NEW", "POTENTIAL_DUPLICATE", "CONFIRMED_DUPLICATE")
@@ -61,6 +61,8 @@ def detect(
     current_perceptual_hash: str | None,
     current_file_hash: str | None,
     banking_repo: BankingDataRepository,
+    live_candidates: list[dict] | None = None,
+    live_image_hash_index: list[ImageHashRecord] | None = None,
 ) -> DuplicateDetectionResult:
     status = "NEW"
     data_match = False
@@ -90,13 +92,17 @@ def detect(
         data_unavailable = True
         reasons.append("Image-hash history unavailable; exact/near-image matching could not be performed.")
 
-    if current_file_hash and not data_unavailable:
-        for record in hash_index:
+    live_candidates = live_candidates or []
+    live_image_hash_index = live_image_hash_index or []
+    exact_hash_records = [*hash_index, *live_image_hash_index]
+    if current_file_hash:
+        for record in exact_hash_records:
             if record.image_hash == current_file_hash:
                 image_match = True
                 status = "CONFIRMED_DUPLICATE"
                 matched_cheque_id = matched_cheque_id or record.cheque_id
-                reasons.append(f"Exact image hash match with previously processed cheque {record.cheque_id}.")
+                origin = "live processing session" if record in live_image_hash_index else "historical record"
+                reasons.append(f"Exact image hash match with {origin} cheque {record.cheque_id}.")
                 break
 
     # --- Level 3: near-duplicate via perceptual hash + Hamming distance ---
@@ -164,11 +170,25 @@ def detect(
         except BankingDataUnavailableError:
             same_key_records = []
         for record in same_key_records:
-            amounts_differ = amount is None or abs(record.amount - amount) >= 0.01
-            dates_differ = date_value is None or record.cheque_date != date_value
+            amounts_differ = amount is not None and abs(record.amount - amount) >= 0.01
+            dates_differ = bool(date_value and record.cheque_date and record.cheque_date != date_value)
             if amounts_differ or dates_differ:
                 d4_inconsistency = True
                 d4_matched_cheque_id = record.cheque_id
+                break
+
+    if account_number and cheque_number and not d4_inconsistency:
+        for candidate in live_candidates:
+            if (candidate.get("account_number") != account_number
+                    or candidate.get("cheque_number") != cheque_number):
+                continue
+            candidate_amount = candidate.get("amount")
+            candidate_date = candidate.get("cheque_date")
+            amounts_differ = amount is not None and candidate_amount is not None and abs(candidate_amount - amount) >= 0.01
+            dates_differ = bool(date_value and candidate_date and candidate_date != date_value)
+            if amounts_differ or dates_differ:
+                d4_inconsistency = True
+                d4_matched_cheque_id = candidate.get("cheque_id")
                 break
 
     return DuplicateDetectionResult(

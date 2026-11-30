@@ -1,38 +1,67 @@
-# AI-Powered Cheque Scanning, Validation & Fraud Detection System
+# Cheque Processing and Fraud Review
 
-Mass Mutual Project
+FastAPI backend and React/Vite dashboard for cheque image extraction, validation, fraud signals, risk decisions, manual review, and audit history. The supplied filled-cheque PDF is `data/filled_cheques.pdf` (31 pages). The project does not include reference signatures or the deleted mock banking tables; dependent checks report unavailable evidence and route uncertain cases for review.
 
-This repository contains the documentation, architecture, source code, data, machine learning components, testing resources, and deployment configuration for an AI-powered cheque processing and fraud detection system.
+## Requirements
 
-Detailed project documentation is maintained under the `docs/` directory.
+- Windows PowerShell
+- 64-bit Python 3.11
+- Node.js and npm
+- Tesseract OCR installed and available on `PATH` (or configure `tesseract_cmd_path`)
+- PaddleOCR models may download on the first OCR request; Tesseract is the fallback engine.
 
-## Prototype OCR pipeline
+No deleted samples, labels, or mock banking tables are needed. The evaluator renders pages from the current PDF in memory; it does not regenerate or restore data files.
 
-The upload pipeline uses PaddleOCR first and retries with Tesseract when PaddleOCR is unavailable or produces empty, partial, or low confidence output. Use Python 3.13 (64-bit) for the pinned CPU PaddlePaddle/PaddleOCR release in `apps/backend/requirements.txt`; PaddlePaddle currently provides Windows wheels through Python 3.13. PaddleOCR downloads its English recognition models on the first OCR request. Tesseract remains a native system dependency; on Windows install it with `winget install UB-Mannheim.TesseractOCR` and set `tesseract_cmd_path` in `apps/backend/app/core/config.py` if it is installed elsewhere.
+## Setup
 
-Run the backend from the repository root:
-
-```powershell
-py -3.13 -m venv apps/backend/.venv
-apps/backend/.venv/Scripts/python.exe -m pip install -r apps/backend/requirements.txt
-apps/backend/.venv/Scripts/python.exe -m uvicorn app.main:app --reload --app-dir apps/backend --port 8000
-```
-
-Run the frontend in another terminal:
+Run from the repository root:
 
 ```powershell
-cd apps/frontend
-npm.cmd ci
-npm.cmd run dev
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-backend.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-frontend.ps1
 ```
 
-Run the complete backend and frontend test suites:
+The backend setup creates `apps/backend/.venv311` using Python 3.11 and installs `apps/backend/requirements.txt`. The frontend setup uses `npm ci` and the committed lockfile. Copy `.env.example` files to `.env` when needed and configure local services. PostgreSQL is optional for a local demonstration; without it, runtime persistence and banking-history checks are limited to the configured fallback and current process.
+
+## Run the application
+
+Open two PowerShell terminals at the repository root:
 
 ```powershell
-cd apps/backend
-.venv\Scripts\python.exe -m pytest -v
-cd ../frontend
-npm.cmd test
+powershell -ExecutionPolicy Bypass -File .\scripts\run-backend.ps1
 ```
 
-Project documentation (requirements, architecture, and design specifications) is complete under `docs/`. Implementation is proceeding milestone by milestone; see `docs/35_MVP_Roadmap.md` (Section 4.1) and `docs/36_Development_Guidelines.md` for the development approach. All code, configuration, and data in this repository must continue to follow the constraints documented there — most importantly, no real customer or banking information may be used; only synthetic/mock data is permitted.
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\run-frontend.ps1
+```
+
+Open <http://localhost:5173>. The API health endpoint is <http://127.0.0.1:8000/health>; interactive API documentation is <http://127.0.0.1:8000/api/docs>.
+
+## Evaluate all 31 current pages
+
+With dependencies installed, run from the repository root:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\run-data-tests.ps1
+```
+
+This invokes `apps/backend/scripts/evaluate_filled_cheques.py --phase after`, processes every PDF page through the TestClient API workflow, and writes a value-redacted page/field summary under `reports/`. The script does not provide ground truth or accuracy scores. The interactive upload endpoint handles one uploaded image/page per request; use the evaluator for all 31 pages.
+
+## Tests and build
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\run-backend-tests.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\run-frontend-tests.ps1
+cd apps\frontend
+npm.cmd run build
+```
+
+## Latest verification
+
+Verification on 2026-11-27 used Python 3.11.9 and the current 31-page PDF. Backend `pytest -q` completed with **409 passed, 74 skipped, and 1 warning**; `pip check` found no broken requirements. The frontend suite completed with **35 passed**, and the Vite production build succeeded. The warning was Paddle's optional missing-`ccache` notice.
+
+The complete PDF evaluator finished all 31 pages through OCR, validation, fraud, signature, anomaly, risk, decision, audit, review completion, and dashboard summary requests. All 31 decisions were Manual Review; all 31 signature checks were unavailable because reference signatures are absent, and anomaly analysis reported insufficient data because banking history is absent. No page was silently treated as verified by those missing references. See [the page-wise evaluation](reports/phase2_after_evaluation.md) and [the verification record](reports/verification_results.md).
+
+The page-wise field states and before/after differences in the evaluation report are extraction outputs, not accuracy scores. The report has no ground-truth labels. Four page-level amount states moved from Missing to Uncertain; normalized output fingerprints changed on one amount-figures field and one amount-in-words field. These changes do not establish improved correctness. Seventy-four backend tests were skipped by their test conditions; skipped tests are not counted as verified passes.
+
+OCR output is a candidate for review, not guaranteed ground truth. Signature comparison needs registered references, which are absent from this checkout; duplicate detection against past cheques and transaction anomaly analysis need banking history. Those unavailable inputs must not be interpreted as clean passes. See `docs/` for architecture and feature details.

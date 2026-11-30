@@ -26,6 +26,7 @@ from app.repositories.banking_repository import (
 from app.repositories.cheque_repository import get_cheque_repository
 from app.services.validation import validation_service
 from app.services.validation.exceptions import ChequeNotExtractedError
+from tests.current_cheque_samples import current_filled_cheque_image
 
 client = TestClient(app)
 
@@ -283,6 +284,45 @@ def test_missing_required_field_fails_but_does_not_crash():
     assert result["overall_validation_status"] == "FAIL"
 
 
+def test_derived_amount_is_warned_and_routed_for_manual_verification():
+    repo = get_cheque_repository()
+    repo.save("CHK-TEST-DERIVED-AMOUNT", {
+        "cheque_id": "CHK-TEST-DERIVED-AMOUNT",
+        "extraction": {
+            "fields": {
+                "cheque_number": {"value": "000100"},
+                "account_number": {"value": "9000010001"},
+                "amount": {"value": 1000.0, "raw_value": "garbled", "source": "ocr_derived"},
+                "date": {"value": "2026-08-01"},
+                "payee_name": {"value": "Mira Traders"},
+                "routing_transit_number": {"value": None},
+                "amount_in_words": {"value": "One Thousand"},
+            },
+        },
+    })
+
+    result = validation_service.validate_cheque(
+        "CHK-TEST-DERIVED-AMOUNT", processing_date=DATASET_PROCESSING_DATE,
+    ).as_dict()
+
+    check = result["checks"]["AMOUNT_CONSISTENCY"]
+    assert check["status"] == "WARNING"
+    assert "manual verification is required" in check["message"]
+
+
+def test_validation_exposes_uncertain_ocr_fields_for_manual_review():
+    result = validation_service._check_extraction_confidence({
+        "ambiguous_fields": ["date"],
+        "fields": {
+            "date": {"value": "2026-08-01", "raw_value": "01/08/2026", "confidence": 91, "source": "ocr_pattern"},
+            "amount": {"value": 1000.0, "raw_value": "1000", "confidence": 95, "source": "ocr_pattern", "validation_status": "UNCERTAIN"},
+        },
+    }).as_dict()
+
+    assert result["status"] == "WARNING"
+    assert result["details"]["uncertain_fields"] == ["amount", "date"]
+
+
 def test_validate_cheque_raises_when_extraction_not_run():
     repo = get_cheque_repository()
     repo.save("CHK-TEST-NO-EXTRACTION", {"cheque_id": "CHK-TEST-NO-EXTRACTION", "extraction": None})
@@ -343,7 +383,7 @@ def test_validate_endpoint_returns_404_for_unknown_cheque():
 def test_validate_endpoint_returns_422_when_ocr_not_run():
     upload = client.post(
         "/api/v1/cheques/upload",
-        files={"file": ("blank.png", (DATA_DIR / "sample_cheques" / "valid" / "CHK-2026-000001.png").read_bytes(), "image/png")},
+        files={"file": ("current-filled-cheque.png", current_filled_cheque_image(), "image/png")},
     )
     cheque_id = upload.json()["cheque_id"]
     resp = client.post(f"/api/v1/cheques/{cheque_id}/validate")
@@ -354,7 +394,7 @@ def test_validate_endpoint_returns_422_when_ocr_not_run():
 def test_get_validation_endpoint_returns_404_before_validate_has_run():
     upload = client.post(
         "/api/v1/cheques/upload",
-        files={"file": ("c.png", (DATA_DIR / "sample_cheques" / "valid" / "CHK-2026-000001.png").read_bytes(), "image/png")},
+        files={"file": ("current-filled-cheque.png", current_filled_cheque_image(), "image/png")},
     )
     cheque_id = upload.json()["cheque_id"]
     client.post(f"/api/v1/cheques/{cheque_id}/ocr")
@@ -367,7 +407,7 @@ def test_get_validation_endpoint_returns_404_before_validate_has_run():
 def test_validate_then_get_validation_returns_consistent_result():
     upload = client.post(
         "/api/v1/cheques/upload",
-        files={"file": ("c.png", (DATA_DIR / "sample_cheques" / "valid" / "CHK-2026-000001.png").read_bytes(), "image/png")},
+        files={"file": ("current-filled-cheque.png", current_filled_cheque_image(), "image/png")},
     )
     cheque_id = upload.json()["cheque_id"]
     client.post(f"/api/v1/cheques/{cheque_id}/ocr")
@@ -382,7 +422,7 @@ def test_validate_then_get_validation_returns_consistent_result():
 def test_get_cheque_detail_shows_validated_processing_status():
     upload = client.post(
         "/api/v1/cheques/upload",
-        files={"file": ("c.png", (DATA_DIR / "sample_cheques" / "valid" / "CHK-2026-000001.png").read_bytes(), "image/png")},
+        files={"file": ("current-filled-cheque.png", current_filled_cheque_image(), "image/png")},
     )
     cheque_id = upload.json()["cheque_id"]
     client.post(f"/api/v1/cheques/{cheque_id}/ocr")

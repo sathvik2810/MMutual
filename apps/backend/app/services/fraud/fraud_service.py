@@ -29,7 +29,7 @@ from __future__ import annotations
 from datetime import date, datetime, timezone
 
 from app.core.config import settings
-from app.repositories.banking_repository import BankingDataRepository, BankingDataUnavailableError, get_banking_repository
+from app.repositories.banking_repository import BankingDataRepository, BankingDataUnavailableError, ImageHashRecord, get_banking_repository
 from app.repositories.cheque_repository import get_cheque_repository
 from app.services.audit import audit_service
 from app.services.cheque import storage
@@ -68,6 +68,34 @@ def _processed_image(cheque_id: str):
         return load_image_bgr(path)
     except Exception:  # noqa: BLE001 - a corrupt/unreadable image must never crash fraud analysis
         return None
+
+
+def _live_duplicate_evidence(cheque_id: str) -> tuple[list[dict], list[ImageHashRecord]]:
+    """Build duplicate candidates from cheques already processed in this session."""
+    candidates: list[dict] = []
+    image_hashes: list[ImageHashRecord] = []
+    for record in get_cheque_repository().list_all():
+        if record.get("cheque_id") == cheque_id:
+            continue
+        fields = (record.get("extraction") or {}).get("fields", {})
+        value = lambda name: (fields.get(name) or {}).get("value")
+        candidates.append({
+            "cheque_id": record.get("cheque_id"),
+            "account_number": value("account_number"),
+            "cheque_number": value("cheque_number"),
+            "amount": value("amount"),
+            "cheque_date": value("date"),
+        })
+        file_hash = record.get("file_hash")
+        if file_hash:
+            image_hashes.append(ImageHashRecord(
+                cheque_id=record.get("cheque_id", ""),
+                account_number=str(value("account_number") or ""),
+                cheque_number=str(value("cheque_number") or ""),
+                image_hash=str(file_hash),
+                perceptual_hash="",
+            ))
+    return candidates, image_hashes
 
 
 def analyze_fraud(
@@ -111,11 +139,14 @@ def analyze_fraud(
         except Exception:  # noqa: BLE001 - unsupported/corrupt image must not crash fraud analysis
             current_perceptual_hash = None
 
+    live_candidates, live_image_hashes = _live_duplicate_evidence(cheque_id)
+
     dup_result = duplicate_detector.detect(
         account_number=account_number, cheque_number=cheque_number, amount=amount, date_value=date_value,
         validation_duplicate_check=validation_checks.get("DUPLICATE_CHECK"),
         current_perceptual_hash=current_perceptual_hash, current_file_hash=current_file_hash,
-        banking_repo=banking_repo,
+        banking_repo=banking_repo, live_candidates=live_candidates,
+        live_image_hash_index=live_image_hashes,
     )
     if dup_result.analysis_status != "COMPLETED":
         unavailable_inputs.append("DUPLICATE_DETECTION")

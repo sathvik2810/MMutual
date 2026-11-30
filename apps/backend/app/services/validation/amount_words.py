@@ -32,6 +32,7 @@ _SCALES = {"hundred": 100, "thousand": 1_000, "lakh": 100_000, "lakhs": 100_000,
            "lac": 100_000, "lacs": 100_000, "lack": 100_000, "lacks": 100_000,
            "crore": 10_000_000, "crores": 10_000_000, "million": 1_000_000}
 _IGNORED_WORDS = {"only", "and", "rupees", "dollars", "rs"}
+_OCR_ONLY_ENDINGS = {"oly", "oniy"}
 _CENTS_FRACTION_RE = re.compile(r"(\d{1,2})\s*/\s*100")
 
 
@@ -46,6 +47,12 @@ def words_to_amount(text: str | None) -> float | None:
         text = text[: cents_match.start()] + text[cents_match.end():]
 
     words = [w for w in re.findall(r"[A-Za-z]+", text.lower()) if w not in _IGNORED_WORDS]
+    # Handwritten terminal "Only" is occasionally recognized as "oly" or
+    # "oniy". Accept these only as the final token: they do not contribute
+    # to the amount, and the extraction layer marks the source field
+    # uncertain so this OCR normalization cannot silently approve a cheque.
+    if words and words[-1] in _OCR_ONLY_ENDINGS:
+        words.pop()
     if not words:
         return None
 

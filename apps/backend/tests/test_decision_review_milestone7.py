@@ -19,6 +19,7 @@ from app.repositories.review_repository import get_review_repository
 from app.services.decision import decision_service
 from app.services.decision.exceptions import RiskAssessmentNotAvailableError
 from app.services.review import id_generator as review_id_generator
+from tests.current_cheque_samples import current_filled_cheque_image
 
 client = TestClient(app)
 
@@ -191,7 +192,7 @@ def test_decision_raises_when_risk_not_run():
 def test_decision_endpoint_422_before_risk_score():
     upload = client.post(
         "/api/v1/cheques/upload",
-        files={"file": ("c.png", (DATA_DIR / "sample_cheques" / "valid" / "CHK-2026-000001.png").read_bytes(), "image/png")},
+        files={"file": ("current-filled-cheque.png", current_filled_cheque_image(), "image/png")},
     )
     cheque_id = upload.json()["cheque_id"]
     client.post(f"/api/v1/cheques/{cheque_id}/ocr")
@@ -209,7 +210,7 @@ def test_decision_endpoint_404_unknown_cheque():
 def test_get_decision_404_before_post():
     upload = client.post(
         "/api/v1/cheques/upload",
-        files={"file": ("c.png", (DATA_DIR / "sample_cheques" / "valid" / "CHK-2026-000001.png").read_bytes(), "image/png")},
+        files={"file": ("current-filled-cheque.png", current_filled_cheque_image(), "image/png")},
     )
     cheque_id = upload.json()["cheque_id"]
     resp = client.get(f"/api/v1/cheques/{cheque_id}/decision")

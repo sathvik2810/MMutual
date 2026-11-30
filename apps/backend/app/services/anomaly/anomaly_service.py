@@ -105,7 +105,7 @@ def analyze_anomaly(
         risk_level=risk_level, anomalies=all_anomalies, model_name=_MODEL_NAME,
         model_version=settings.anomaly_engine_version,
         analysis_timestamp=datetime.now(timezone.utc).isoformat(),
-        analysis_status="INSUFFICIENT_DATA" if "TRANSACTION_HISTORY" in unavailable_inputs else "COMPLETED",
+        analysis_status="INSUFFICIENT_DATA" if unavailable_inputs else "COMPLETED",
         unavailable_inputs=unavailable_inputs,
     )
 
